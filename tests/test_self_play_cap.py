@@ -105,6 +105,42 @@ class RecordingTest(unittest.TestCase):
             self.assertEqual(counts[-1], 96 * counts[-2])
 
 
+class ForcedPlayoutsTest(unittest.TestCase):
+    def search(self, noise, forced, sims=400):
+        game = Quoridor()
+        session = FakeSession(game.get_input_state().shape, game.policy_shape[0], seed=0, scale=0.002)
+        np.random.seed(1)
+        mcts = MCTS(game, session, use_dirichlet=noise, dirichlet_alpha=0.08, tau=0.0, fpu_reduction=0.2,
+                    forced_playouts=forced)
+        _, probs = mcts.run(iteration_limit=sims, use_bar=False, exact=True)
+        return mcts, probs
+
+    def test_every_expanded_root_child_gets_its_forced_visits(self):
+        mcts, _ = self.search(True, 2.0)
+        root, n = mcts.root, len(mcts.root.children)
+        need = np.sqrt(2.0 * root.child_prob_priors[:n] * root.visits)
+        self.assertTrue((root.child_visits[:n] >= np.floor(need) - 1).all())
+        unforced, _ = self.search(True, 0.0)
+        self.assertGreater(n, len(unforced.root.children))
+
+    def test_pruning_only_takes_visits_away(self):
+        mcts, probs = self.search(True, 2.0)
+        raw = np.asarray(mcts.root.child_visits[:len(mcts.root.children)], dtype=np.float64)
+        pruned = mcts._prune_forced(np.asarray(mcts.root.child_visits, dtype=np.float64))[:len(raw)]
+        self.assertTrue((pruned <= raw).all())
+        self.assertLess(pruned.sum(), raw.sum())
+        self.assertEqual(pruned[np.argmax(raw)], raw.max())
+        np.testing.assert_allclose(sum(p[1] for p in probs), 1.0, atol=1e-9)
+        best = max(probs, key=lambda p: p[4])
+        self.assertAlmostEqual(best[1], raw.max() / pruned.sum())
+
+    def test_off_without_root_noise(self):
+        plain, plain_probs = self.search(False, 0.0)
+        forced, forced_probs = self.search(False, 2.0)
+        np.testing.assert_array_equal(plain.root.child_visits, forced.root.child_visits)
+        self.assertEqual([p[1] for p in plain_probs], [p[1] for p in forced_probs])
+
+
 class ExactSearchTest(unittest.TestCase):
     def test_exact_runs_the_requested_sims(self):
         game = Quoridor()

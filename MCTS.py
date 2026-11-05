@@ -108,6 +108,7 @@ class MCTS:
                  tau=1.0,
                  fast_find_win=False,  # this is for training, when exploiting change to True
                  track_draws=False,
+                 forced_playouts=0.0,
                  ):
         """
         :param game: Your game class
@@ -126,6 +127,8 @@ class MCTS:
         :param tau: Temperature which controls how a move is chosen, input tau to be a very small number to chose the move with highest probability
         :param track_draws: Back up the network's "draw" output alongside value. run() then appends each move's
         draw rate to its stats row. The session must provide a "draw" output
+        :param forced_playouts: KataGo forced playouts k while root noise is on: each root child gets at least
+        sqrt(k * prior * parent visits) visits, and those forced visits are pruned from the returned policy. 0 = off
         """
         self.game = game
         self.session = session
@@ -139,6 +142,7 @@ class MCTS:
         self.c_puct_init = c_puct_init  # determined experimentally
         self.c_puct_base = c_puct_base  # DO NOT CHANGE
         self.fpu_reduction = fpu_reduction
+        self.forced_playouts = float(forced_playouts)
         self.virtual_loss = virtual_loss
         if leaves_per_batch < 1:
             raise ValueError("leaves_per_batch must be >= 1")
@@ -346,6 +350,12 @@ class MCTS:
                                                                       self.c_puct_base,
                                                                       self.fpu_reduction,
                                                                       self.virtual_loss)
+            if node is self.root and self.forced_playouts and self.use_dirichlet:
+                k = min(len(node.children) + 1, len(node.child_visits))
+                visits = node.child_visits[:k] if inflight is None else node.child_visits[:k] + inflight[:k]
+                deficit = np.sqrt(self.forced_playouts * node.child_prob_priors[:k] * parent_visits) - visits
+                if deficit.max() > 0:
+                    best_index = int(np.argmax(deficit))
             if best_index == len(node.children):
                 return node
 
@@ -794,6 +804,21 @@ class MCTS:
             done += len(pending)
         return done
 
+    def _prune_forced(self, visits):
+        """Root visits with forced playouts taken back wherever that keeps the child's PUCT below the best's."""
+        root = self.root
+        priors = np.asarray(root.child_prob_priors, dtype=np.float64)
+        q = np.asarray(root.child_values, dtype=np.float64) / np.maximum(visits, 1.0)
+        parent = float(root.visits)
+        u_scale = priors * np.sqrt(parent) * (self.c_puct_init + np.log((parent + self.c_puct_base + 1) / self.c_puct_base))
+        best = int(np.argmax(visits))
+        gap = q[best] + u_scale[best] / (1.0 + visits[best]) - q
+        floor = np.where(gap > 0, np.ceil(u_scale / np.maximum(gap, 1e-12) - 1.0), visits)
+        pruned = np.clip(np.maximum(visits - np.sqrt(self.forced_playouts * priors * parent), floor), 0.0, visits)
+        pruned[pruned <= 1.0] = 0.0
+        pruned[best] = visits[best]
+        return pruned
+
     def root_priors(self):
         """The network's priors for the root's children, before root noise."""
         return self.root.raw_priors if self.root.raw_priors is not None else self.root.child_prob_priors
@@ -855,9 +880,12 @@ class MCTS:
             bar.close()
 
         move_probs = [0] * len(self.root.children)  # this speeds things up by a bit, compared to append
+        target_visits = np.asarray(self.root.child_visits, dtype=np.float64)
+        if self.forced_playouts and self.use_dirichlet:
+            target_visits = self._prune_forced(target_visits)
 
         for child_id, (child, prob, winrate, value, visits, prob_prior) in enumerate(zip(self.root.children,
-                                                                                         np.asarray(self.root.child_visits, dtype=np.float64) / sum(self.root.child_visits),
+                                                                                         target_visits / target_visits.sum(),
                                                                                          np.asarray(self.root.child_values, dtype=np.float64) / np.maximum(np.asarray(self.root.child_visits, dtype=np.float64), 1.0), # winrate
                                                                                          self.root.child_values,
                                                                                          self.root.child_visits,
@@ -869,7 +897,7 @@ class MCTS:
             for child_id in range(len(move_probs)):
                 move_probs[child_id].append(float(draws[child_id]) / max(int(self.root.child_visits[child_id]), 1))
 
-        expanded_visits = np.asarray(self.root.child_visits[:len(move_probs)], dtype=np.float64)
+        expanded_visits = target_visits[:len(move_probs)]
         if self.tau == 0.0:
             prob_weights = np.zeros(len(expanded_visits), dtype=np.float64)
             prob_weights[np.argmax(expanded_visits)] = 1.0

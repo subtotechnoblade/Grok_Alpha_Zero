@@ -306,6 +306,11 @@ class TrainConfig(ConfigBase):
     surprise_weighting = Param(False, help=(
         "KataGo policy surprise weighting: a recorded full search gets weight 0.5 + 0.5 * KL(target || prior) / "
         "mean KL over that game's full searches, so weights still average 1."))
+    forced_playouts = Param(0.0, help=(
+        "KataGo forced playouts k on searches with root noise: each root child gets at least "
+        "sqrt(k * prior * root visits) visits, and the policy target (and the sampled move) takes those forced "
+        "visits back wherever that keeps the child's PUCT below the best child's. KataGo uses 2. 0 = off."),
+        check=_non_negative)
     opening_actions = Param([], help=(
         "Forced-opening book: [[action, prob], ...] applied to move 0. "
         "Probabilities may sum below 1, the remainder plays the search move. "

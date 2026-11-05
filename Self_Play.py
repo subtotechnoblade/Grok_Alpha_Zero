@@ -62,6 +62,7 @@ class Self_Play:
                                    use_njit=train_config["use_njit"],
                                    c_puct_init=self.train_config["c_puct_init"],
                                    fpu_reduction=self.train_config.get("fpu_reduction", 0.0),
+                                   forced_playouts=self.train_config.get("forced_playouts", 0.0),
                                    virtual_loss=self.train_config.get("virtual_loss", 1.0),
                                    leaves_per_batch=leaves_per_batch if self.generation > 0 else 1,
                                    max_collisions=self.train_config.get("max_collisions"),

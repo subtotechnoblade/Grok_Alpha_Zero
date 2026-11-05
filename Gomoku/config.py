@@ -68,6 +68,7 @@ class GomokuTrain(AlphaZeroConfig):
     cheap_policy_targets = True
     cheap_target_weight = 0.25
     surprise_weighting = True
+    forced_playouts = 2.0
     opening_positions = [[[[7, 7], [8, 7], [8, 3]], 0.5]]  # H8 I8 I12
     # opening_actions = [[[7, 7], 0.25],
     #                    [[6, 6], 0.03], [[7, 6], 0.03], [[8, 6], 0.03], [[6, 7], 0.03],
