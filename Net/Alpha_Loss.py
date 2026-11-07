@@ -34,6 +34,15 @@ class Value_Loss(tf.keras.Loss):
     def call(self, y_true, y_pred):
         return self.loss_fn(y_true, y_pred)
 
+class Moves_Left_Loss(tf.keras.Loss):
+    def __init__(self, delta=1.0, **kwargs):
+        super().__init__(**kwargs)
+        self.loss_fn = tf.keras.losses.Huber(delta=delta, reduction=None)
+
+    def call(self, y_true, y_pred):
+        return self.loss_fn(y_true, y_pred)
+
+
 class KLD(tf.keras.Loss):
     def __init__(self, reduction=None, **kwargs):
         super().__init__(reduction, **kwargs)

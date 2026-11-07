@@ -278,6 +278,20 @@ class TrainConfig(ConfigBase):
         "Value head predicts win/draw/loss (softmax, crossentropy) instead of one tanh value. The ONNX export "
         "keeps value = W - L and adds a draw output; the search backs up draws and the target blends the game "
         "result with the searched W/D/L by q_weight."))
+    moves_left_head = Param(False, help=(
+        "Train a head on plies remaining until the game ends, for any game (games cut by max_actions are masked). "
+        "Loss: Huber, weight optimizer_config moves_left_loss_weight. Exported to ONNX as moves_left, in plies."))
+    moves_left_scale = Param(50.0, help=(
+        "The head is trained on plies remaining / this, the export multiplies it back."), check=_positive)
+    moves_left_utility = Param(False, help=(
+        "Search adds a moves-left bonus to Q once |parent Q| > moves_left_threshold: the side ahead prefers "
+        "shorter lines, the side behind longer ones. Needs moves_left_head."))
+    moves_left_threshold = Param(0.6, help=(
+        "|parent Q| where the bonus starts, ramping linearly to full strength at |Q| = 1."),
+        check=lambda v: None if 0.0 <= v < 1.0 else "must be in [0, 1)")
+    moves_left_slope = Param(0.004, help="Bonus per ply a child differs from the parent's expected length.",
+                             check=_positive)
+    moves_left_max = Param(0.05, help="Cap on the bonus, so it only breaks near-ties in Q.", check=_positive)
     soft_policy_temperature = Param(4.0, help=(
         "T for the soft policy target. 1 = same target as the main policy head."),
         check=_positive)
@@ -289,6 +303,9 @@ class TrainConfig(ConfigBase):
         "Playout cap randomization: chance a move gets the full MCTS_iteration_limit search (with root noise) "
         "and is recorded. Other moves run cheap_sims without noise and only pick the move. 1.0 = off. "
         "Exploration-ply moves are always full."), check=lambda v: None if 0.0 < v <= 1.0 else "must be in (0, 1]")
+    full_search_prob_second = Param(None, help=(
+        "full_search_prob for the second player's moves only. None = same as full_search_prob."),
+        check=lambda v: None if v is None or 0.0 < v <= 1.0 else "must be in (0, 1]")
     cheap_sims = Param(128, help="Sims for a cheap (unrecorded) search.", check=_positive)
     escalate_policy = Param(False, help=(
         "Continue a cheap search to the full budget and record it when the most visited move's prior is below "
@@ -330,6 +347,9 @@ class TrainConfig(ConfigBase):
         "overturn a value gap at practical sim counts."), check=_non_negative)
     num_explore_actions_second = Param(3, help=(
         "Same for the second player."), check=_non_negative)
+    explore_q_margin = Param(None, help=(
+        "Explore plies only sample moves with at least 10% of the top visits whose Q is within this of the best of "
+        "them, so a sampled move can't drop a forced block. None = sample every visited move."))
 
     # ---- dataset window ----
     num_previous_generations = Param(4, help=(
@@ -379,6 +399,8 @@ class TrainConfig(ConfigBase):
                     f"opening_positions probabilities sum to {total:.3f} > 1")
         if self.full_search_prob < 1.0 and self.cheap_sims >= self.MCTS_iteration_limit:
             raise ValueError("cheap_sims must be below MCTS_iteration_limit when full_search_prob < 1")
+        if self.moves_left_utility and not self.moves_left_head:
+            raise ValueError("moves_left_utility needs moves_left_head")
 
 
 class AlphaZeroConfig(TrainConfig):

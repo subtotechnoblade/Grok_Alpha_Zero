@@ -1,8 +1,7 @@
 import numpy as np
 from numba import njit
 
-NUM_AUX_HEADS = 3
-MOVES_LEFT_SCALE = 100.0
+NUM_AUX_HEADS = 2
 WIN_SOON_PLIES = 10
 
 
@@ -250,7 +249,8 @@ class Gomoku:
     def compute_aux_targets(board: np.array, action_history: np.array, MODE=0) -> np.array:
         """(len(action_history), NUM_AUX_HEADS, 1) float32 from the FINAL board. Row i is the position before
         action i, seen by the player making action i (black moves on even i).
-        Heads: moves left, I win within WIN_SOON_PLIES plies, the opponent wins within WIN_SOON_PLIES plies."""
+        Heads: I win within WIN_SOON_PLIES plies, the opponent wins within WIN_SOON_PLIES plies.
+        Moves left is the generic moves_left_head, not an aux target."""
         num_positions = len(action_history)
         winner = 0
         if num_positions > 0:
@@ -262,16 +262,13 @@ class Gomoku:
         mover = np.where(plies % 2 == 0, -1, 1)
         soon = (num_positions - plies) <= WIN_SOON_PLIES
 
-        # moves left
-        moves_left = ((num_positions - plies) / MOVES_LEFT_SCALE).reshape(-1, 1)
-
         # I win soon
         win_soon = ((mover == winner) & soon).astype(np.float64).reshape(-1, 1)
 
         # the opponent wins soon
         lose_soon = ((mover == -winner) & soon & (winner != 0)).astype(np.float64).reshape(-1, 1)
 
-        out = np.concatenate((moves_left, win_soon, lose_soon), axis=1)
+        out = np.concatenate((win_soon, lose_soon), axis=1)
         return out.astype(np.float32).reshape(num_positions, NUM_AUX_HEADS, 1)
 
     @staticmethod

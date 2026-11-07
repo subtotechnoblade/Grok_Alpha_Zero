@@ -66,6 +66,14 @@ class EscalationTest(unittest.TestCase):
         rate = np.mean([cap.full_search() for _ in range(20000)])
         self.assertAlmostEqual(rate, 0.25, delta=0.01)
 
+    def test_full_search_probability_per_side(self):
+        np.random.seed(2)
+        cap = Playout_Cap(config(full_search_prob_second=0.5))
+        first = np.mean([cap.full_search(0) for _ in range(20000)])
+        second = np.mean([cap.full_search(1) for _ in range(20000)])
+        self.assertAlmostEqual(first, 0.25, delta=0.01)
+        self.assertAlmostEqual(second, 0.5, delta=0.01)
+
 
 if __name__ == "__main__":
     unittest.main()

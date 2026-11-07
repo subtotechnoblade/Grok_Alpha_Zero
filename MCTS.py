@@ -17,6 +17,43 @@ import onnxruntime as rt
 from Client_Server import Parallelized_Session, session_input_dtypes
 
 
+def moves_left_utility(train_config):
+    """(threshold, slope, max) for MCTS's moves_left_utility, or None when the config leaves it off."""
+    if not (train_config.get("moves_left_head", False) and train_config.get("moves_left_utility", False)):
+        return None
+    return (float(train_config.get("moves_left_threshold", 0.6)), float(train_config.get("moves_left_slope", 0.004)),
+            float(train_config.get("moves_left_max", 0.05)))
+
+
+@njit("float32[:](float64[:], int64[:], float64[:], float32, float32, float32, float32)", cache=True, fastmath=True)
+def _moves_left_bonus(child_values, child_visits, child_moves_left, parent_moves_left, threshold, slope, cap):
+    """Q bonus per child: zero until |parent Q| passes threshold, then the side ahead prefers children with fewer
+    expected plies left and the side behind more, ramping to full strength at |Q| = 1 and clipped to +-cap.
+    A child is compared with the network's prediction at the parent less one ply; a negative parent_moves_left
+    (unknown) compares with the visit-weighted mean of the children instead."""
+    bonus = np.zeros(len(child_visits), dtype=np.float32)
+    total = 0
+    value_sum = 0.0
+    moves_sum = 0.0
+    for i in range(len(child_visits)):
+        total += child_visits[i]
+        value_sum += child_values[i]
+        moves_sum += child_moves_left[i]
+    if total == 0:
+        return bonus
+    q = value_sum / total
+    strength = (abs(q) - threshold) / (1.0 - threshold)
+    if strength <= 0.0:
+        return bonus
+    direction = -strength if q > 0.0 else strength
+    parent_moves = parent_moves_left - 1.0 if parent_moves_left >= 0.0 else moves_sum / total
+    for i in range(len(child_visits)):
+        if child_visits[i] > 0:
+            delta = slope * (child_moves_left[i] / child_visits[i] - parent_moves)
+            bonus[i] = direction * min(max(delta, -cap), cap)
+    return bonus
+
+
 @njit(cache=True)
 def _copy_flat(dst, src):
     # an element loop, numba's N-d slice assignment measured ~10x slower
@@ -25,7 +62,7 @@ def _copy_flat(dst, src):
 
 
 class Node:
-    __slots__ = "child_id", "board", "action_history", "history_array", "current_player", "children", "child_legal_actions", "child_visits", "child_values", "child_draws", "child_prob_priors", "is_terminal", "parent", "child_inflight", "inflight_total"
+    __slots__ = "child_id", "board", "action_history", "history_array", "current_player", "children", "child_legal_actions", "child_visits", "child_values", "child_draws", "child_moves_left", "moves_left", "child_prob_priors", "is_terminal", "parent", "child_inflight", "inflight_total"
 
     def __init__(self,
                  child_id: int,
@@ -55,6 +92,8 @@ class Node:
         self.child_visits = np.zeros(len(child_legal_actions), dtype=np.int64)
         self.child_values = np.zeros(len(child_legal_actions), dtype=np.float64)
         self.child_draws = None  # draw mass per child, only allocated when the search tracks draws
+        self.child_moves_left = None  # sum of expected plies left per child, only when the search tracks moves left
+        self.moves_left = -1.0  # the network's plies-left prediction for this position, -1 = unknown
         self.child_prob_priors = child_prob_priors
         self.child_inflight = None  # virtual loss counts, only allocated while a path below is in flight
         self.inflight_total = 0
@@ -109,6 +148,9 @@ class MCTS:
                  fast_find_win=False,  # this is for training, when exploiting change to True
                  track_draws=False,
                  forced_playouts=0.0,
+                 explore_q_margin=None,
+                 track_moves_left=False,
+                 moves_left_utility=None,
                  ):
         """
         :param game: Your game class
@@ -129,20 +171,33 @@ class MCTS:
         draw rate to its stats row. The session must provide a "draw" output
         :param forced_playouts: KataGo forced playouts k while root noise is on: each root child gets at least
         sqrt(k * prior * parent visits) visits, and those forced visits are pruned from the returned policy. 0 = off
+        :param explore_q_margin: When tau > 0, only sample moves with at least 10% of the top visits whose Q is within
+        this of the best of them. None = off
+        :param track_moves_left: Back up the network's "moves_left" output (plies to the end) per child. run() then
+        appends each move's expected plies left to its stats row, after the draw rate. The session must provide it
+        :param moves_left_utility: (threshold, slope, max) adds the moves-left bonus to Q in selection, see
+        _moves_left_bonus. Needs track_moves_left. None = off
         """
         self.game = game
         self.session = session
         self.track_draws = bool(track_draws)
-        self._output_names = ["policy", "value", "draw"] if self.track_draws else ["policy", "value"]
+        self.track_moves_left = bool(track_moves_left)
+        if moves_left_utility is not None and not self.track_moves_left:
+            raise ValueError("moves_left_utility needs track_moves_left")
+        self.moves_left_utility = None if moves_left_utility is None else tuple(np.float32(v) for v in moves_left_utility)
+        self._output_names = ["policy", "value"] + (["draw"] if self.track_draws else []) + \
+                             (["moves_left"] if self.track_moves_left else [])
         self.cache_session = isinstance(self.session, Cache_Wrapper)
         self.fast_find_win = fast_find_win
         self._in_buf = None  # reused inference input buffer, see _fill_buf
+        self._root_moves_left = -1.0
 
         self.use_njit = use_njit if use_njit is not None else True
         self.c_puct_init = c_puct_init  # determined experimentally
         self.c_puct_base = c_puct_base  # DO NOT CHANGE
         self.fpu_reduction = fpu_reduction
         self.forced_playouts = float(forced_playouts)
+        self.explore_q_margin = explore_q_margin
         self.virtual_loss = virtual_loss
         if leaves_per_batch < 1:
             raise ValueError("leaves_per_batch must be >= 1")
@@ -292,6 +347,43 @@ class MCTS:
         PUCT_score = Q + U
         return np.argmax(PUCT_score)
 
+    @staticmethod
+    @njit("int64(float32[:], float64[:], int64[:], int64, float32, float32, float32, float32[:])",
+          cache=True, fastmath=True)
+    def _get_best_PUCT_score_index_bonus(child_prob_priors, node_child_values, node_child_visits, parent_visits,
+                                         c_puct_init, c_puct_base, fpu_reduction, bonus):
+        child_values = node_child_values.astype(np.float32)
+        child_visits = node_child_visits.astype(np.uint32)
+        U = child_prob_priors * ((parent_visits ** 0.5) / (child_visits + 1)) * (
+                c_puct_init + np.log((parent_visits + c_puct_base + 1) / c_puct_base))
+        Q = child_values.copy()
+        mask = child_visits > 0
+        Q[mask] = child_values[mask] / child_visits[mask]
+        if fpu_reduction > 0.0:
+            total_visits = child_visits.sum()
+            if total_visits > 0:
+                Q[~mask] = child_values.sum() / total_visits - fpu_reduction
+        return np.argmax(Q + bonus + U)
+
+    @staticmethod
+    @njit("int64(float32[:], float64[:], int64[:], int64[:], int64, float32, float32, float32, float32, float32[:])",
+          cache=True, fastmath=True)
+    def _get_best_PUCT_score_index_inflight_bonus(child_prob_priors, node_child_values, node_child_visits,
+                                                  node_child_inflight, parent_visits, c_puct_init, c_puct_base,
+                                                  fpu_reduction, virtual_loss, bonus):
+        child_values = node_child_values.astype(np.float32) - virtual_loss * node_child_inflight.astype(np.float32)
+        child_visits = (node_child_visits + node_child_inflight).astype(np.uint32)
+        U = child_prob_priors * ((parent_visits ** 0.5) / (child_visits + 1)) * (
+                c_puct_init + np.log((parent_visits + c_puct_base + 1) / c_puct_base))
+        Q = child_values.copy()
+        mask = child_visits > 0
+        Q[mask] = child_values[mask] / child_visits[mask]
+        if fpu_reduction > 0.0:
+            total_visits = child_visits.sum()
+            if total_visits > 0:
+                Q[~mask] = child_values.sum() / total_visits - fpu_reduction
+        return np.argmax(Q + bonus + U)
+
     def _apply_virtual_loss(self, leaf: Node) -> None:
         node = leaf
         while node.parent is not None:
@@ -332,7 +424,21 @@ class MCTS:
 
             # expensive call here, use only if PUCT_scores are needed and are useful
             inflight = node.child_inflight
-            if inflight is None:
+            bonus = None
+            if self.moves_left_utility is not None and node.child_moves_left is not None:
+                bonus = _moves_left_bonus(node.child_values, node.child_visits, node.child_moves_left,
+                                          np.float32(node.moves_left), *self.moves_left_utility)
+            if bonus is not None and inflight is None:
+                best_index = self._get_best_PUCT_score_index_bonus(node.child_prob_priors, node.child_values,
+                                                                   node.child_visits, parent_visits, self.c_puct_init,
+                                                                   self.c_puct_base, self.fpu_reduction, bonus)
+            elif bonus is not None:
+                best_index = self._get_best_PUCT_score_index_inflight_bonus(node.child_prob_priors, node.child_values,
+                                                                            node.child_visits, inflight, parent_visits,
+                                                                            self.c_puct_init, self.c_puct_base,
+                                                                            self.fpu_reduction, self.virtual_loss,
+                                                                            bonus)
+            elif inflight is None:
                 best_index = self._get_best_PUCT_score_index(node.child_prob_priors,
                                                              node.child_values,
                                                              node.child_visits,
@@ -376,8 +482,12 @@ class MCTS:
             if self.cache_session:
                 kwargs["depth"] = depth
 
-            policy, value = self.session.run(**kwargs)[:2]
+            outputs = self.session.run(**kwargs)
+            policy, value = outputs[:2]
+            if self.track_moves_left:
+                self._root_moves_left = max(float(outputs[-1][0][0]), 0.0)
             return policy[0].astype(np.float32, copy=False), value[0][0]
+        self._root_moves_left = -1.0
         return self._get_dummy_outputs(inputs)
 
     def _fill_buf(self, inputs):
@@ -548,6 +658,8 @@ class MCTS:
                              legal_actions,
                              child_prob_prior,
                              raw_priors=raw_prior[sorted_idx])
+            if self.track_moves_left:
+                self.root.moves_left = self._root_moves_left
 
     def _expand_with_terminal_actions(self, node, terminal_parent_board, terminal_parent_action, terminal_actions,
                                       terminal_mask):
@@ -585,6 +697,8 @@ class MCTS:
         terminal_parent.child_visits = np.ones(len(terminal_mask), dtype=np.int64)  # formality so that we don't get division by 0 when calcing stats
         if self.track_draws:
             terminal_parent.child_draws = (terminal_mask == 0).astype(np.float64)
+        if self.track_moves_left:
+            terminal_parent.child_moves_left = np.zeros(len(terminal_mask), dtype=np.float64)
 
         for terminal_action, mask_value in zip(terminal_actions, terminal_mask):
             # terminal_board = self.game.do_action_MCTS(child_board, terminal_action)
@@ -708,10 +822,21 @@ class MCTS:
         child.child_legal_actions = child_legal_actions[sort_index]
         return -child_value  # contact Brian if you don't understand why it is -value
 
-    def _back_propagate(self, node: Node, value: float, visits=1, revert_virtual_loss=False, draw=0.0) -> None:
+    def _back_propagate(self, node: Node, value: float, visits=1, revert_virtual_loss=False, draw=0.0,
+                        moves_left=0.0) -> None:
+        """moves_left: plies from node's position to the end, it grows by one per level going up."""
         # python scalars keep the per level negation and root.visits cheap
         value = float(value)
         visits = int(visits)
+        if self.track_moves_left:
+            moves_left = float(moves_left)
+            leaf = node
+            while leaf.parent is not None:
+                node_id, leaf = leaf.child_id, leaf.parent
+                if leaf.child_moves_left is None:
+                    leaf.child_moves_left = np.zeros(len(leaf.child_visits), dtype=np.float64)
+                leaf.child_moves_left[node_id] += moves_left * visits
+                moves_left += 1.0
         if self.track_draws:
             draw = float(draw) * visits
             leaf = node
@@ -743,9 +868,7 @@ class MCTS:
     def _evaluate(self, payloads):
         """One network call for every pending leaf. Returns (policy, value) per leaf, in order."""
         if self.session is None:
-            if self.track_draws:
-                return [(*self._get_dummy_outputs(None), 0.0) for _ in payloads]
-            return [self._get_dummy_outputs(None) for _ in payloads]
+            return [(*self._get_dummy_outputs(None), 0.0, 0.0) for _ in payloads]
         n = len(payloads)
         shape = payloads[0][0].shape
         if self._batch_buf is None or self._batch_buf.shape[1:] != shape:
@@ -758,10 +881,11 @@ class MCTS:
         else:
             outputs = self.session.run(output_names=self._output_names, input_feed={"inputs": buf})
         policy, value = outputs[0], outputs[1]
-        if self.track_draws:
-            draw = outputs[2]
-            return [(policy[i].astype(np.float32, copy=False), value[i][0], draw[i][0]) for i in range(n)]
-        return [(policy[i].astype(np.float32, copy=False), value[i][0]) for i in range(n)]
+        draw = outputs[2] if self.track_draws else None
+        moves_left = outputs[-1] if self.track_moves_left else None
+        return [(policy[i].astype(np.float32, copy=False), value[i][0],
+                 0.0 if draw is None else draw[i][0],
+                 0.0 if moves_left is None else max(float(moves_left[i][0]), 0.0)) for i in range(n)]
 
     def _run_batch(self, target: int) -> int:
         """Selects up to target leaves under virtual loss, evaluates them in one call, backs them up.
@@ -782,7 +906,7 @@ class MCTS:
                 continue
             leaf, payload, is_pending = self._reserve(node)
             if not is_pending:
-                self._back_propagate(leaf, *payload, draw=1.0 if payload[0] == 0 else 0.0)
+                self._back_propagate(leaf, *payload, draw=1.0 if payload[0] == 0 else 0.0, moves_left=1.0)
                 self.search_stats["terminal"] += 1
                 done += 1
                 continue
@@ -799,8 +923,9 @@ class MCTS:
             self.search_stats["batches"] += 1
             self.search_stats["network_rows"] += len(pending)
             for leaf, output, loss in zip(pending, outputs, with_loss):
+                leaf.moves_left = output[3]
                 self._back_propagate(leaf, self._complete(leaf, output[0], output[1]), 1, revert_virtual_loss=loss,
-                                     draw=output[2] if self.track_draws else 0.0)
+                                     draw=output[2], moves_left=output[3])
             done += len(pending)
         return done
 
@@ -896,6 +1021,11 @@ class MCTS:
             draws = self.root.child_draws if self.root.child_draws is not None else np.zeros(len(self.root.child_visits))
             for child_id in range(len(move_probs)):
                 move_probs[child_id].append(float(draws[child_id]) / max(int(self.root.child_visits[child_id]), 1))
+        if self.track_moves_left:
+            moves = self.root.child_moves_left if self.root.child_moves_left is not None \
+                else np.zeros(len(self.root.child_visits))
+            for child_id in range(len(move_probs)):
+                move_probs[child_id].append(float(moves[child_id]) / max(int(self.root.child_visits[child_id]), 1))
 
         expanded_visits = target_visits[:len(move_probs)]
         if self.tau == 0.0:
@@ -905,6 +1035,13 @@ class MCTS:
             exp = np.array(1.0 / self.tau, dtype=np.float64)
             prob_weights = ((expanded_visits ** exp) / (
                     np.array(self.root.visits, np.float64) ** exp))
+            if self.explore_q_margin is not None:
+                raw = np.asarray(self.root.child_visits, dtype=np.float64)[:len(move_probs)]
+                q = np.asarray(self.root.child_values, dtype=np.float64)[:len(move_probs)] / np.maximum(raw, 1.0)
+                trusted = raw >= 0.1 * raw.max()
+                allowed = trusted & (q >= q[trusted].max() - self.explore_q_margin) & (expanded_visits > 0)
+                if (prob_weights * allowed).sum() > 0:
+                    prob_weights = prob_weights * allowed
             prob_weights /= np.sum(prob_weights)  # normalize back into a probability distribution
             prob_weights = np.array(prob_weights, np.float64)
 
@@ -963,6 +1100,8 @@ class MCTS:
             new_root.child_values = child.child_values
             new_root.child_visits = child.child_visits
             new_root.child_draws = child.child_draws
+            new_root.child_moves_left = child.child_moves_left
+            new_root.moves_left = child.moves_left
 
             if len(child.children) == len(child.child_visits):
                 del new_root.child_legal_actions, new_root.current_player

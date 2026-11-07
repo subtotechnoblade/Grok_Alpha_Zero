@@ -14,7 +14,23 @@ def cast_outputs(onnx_model, elem_type):
     return onnx_model
 
 
-def convert_to_onnx(tf_model, input_signature, file_path, output_dtype=None):  # must call this function "convert_to_onnx"
+def rename_outputs(onnx_model, mapping):
+    """Rename graph outputs {old: new}, rewiring every node that produces or reads them."""
+    graph = onnx_model.graph
+    for out in graph.output:
+        if out.name not in mapping:
+            continue
+        old, new = out.name, mapping[out.name]
+        for node in graph.node:
+            for field in (node.input, node.output):
+                renamed = [new if tensor == old else tensor for tensor in field]
+                del field[:]
+                field.extend(renamed)
+        out.name = new
+    return onnx_model
+
+
+def convert_to_onnx(tf_model, input_signature, file_path, output_dtype=None, rename=None):  # must call this function "convert_to_onnx"
     import os
     os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 
@@ -28,6 +44,8 @@ def convert_to_onnx(tf_model, input_signature, file_path, output_dtype=None):  #
     onnx_model, _ = tf2onnx.convert.from_keras(tf_model, input_signature, opset=18)
 
     onnx_model = onnxoptimizer.optimize(onnx_model)
+    if rename:
+        onnx_model = rename_outputs(onnx_model, rename)
     if output_dtype == "float16":
         onnx_model = cast_outputs(onnx_model, onnx.TensorProto.FLOAT16)
         onnx.checker.check_model(onnx_model)

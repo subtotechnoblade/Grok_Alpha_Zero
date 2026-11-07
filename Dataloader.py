@@ -113,9 +113,11 @@ class Create_Train_Test_Split:
                  max_sample_weight=None,
                  aux_heads=False,
                  opponent_policy=False,
-                 value_width=1):
+                 value_width=1,
+                 moves_left_scale=None):
         self.parent_path = parent_path
         self.aux_heads = aux_heads
+        self.moves_left_scale = moves_left_scale
         self.value_width = value_width
         self.opponent_policy = opponent_policy
         np.random.seed()
@@ -165,6 +167,8 @@ class Create_Train_Test_Split:
                     raise ValueError(f"aux_heads is on but gen {generation} has no aux_heads_ datasets")
                 if self.opponent_policy and num_datasets and "opponent_policies_0" not in file:
                     raise ValueError(f"opponent_policy is on but gen {generation} has no opponent_policies_ datasets")
+                if self.moves_left_scale and num_datasets and "moves_left_0" not in file:
+                    raise ValueError(f"moves_left_head is on but gen {generation} has no moves_left_ datasets")
                 num_games = int(file["game_stats"][2])
 
                 if num_games <= 0 or num_datasets % num_games != 0:
@@ -214,12 +218,13 @@ class Create_Train_Test_Split:
                                                              file[f"opponent_policies_{dataset_id}"][:]], axis=1))
                         else:
                             policies += list(file[f"policies_{dataset_id}"])
+                        game_values = [file[f"values_{dataset_id}"][:]]
                         if self.aux_heads:
-                            game_values = file[f"values_{dataset_id}"][:]
-                            game_aux = file[f"aux_heads_{dataset_id}"][:].reshape(len(game_values), -1)
-                            values += list(np.concatenate([game_values, game_aux], axis=1))
-                        else:
-                            values += list(file[f"values_{dataset_id}"])
+                            game_values.append(file[f"aux_heads_{dataset_id}"][:].reshape(len(game_values[0]), -1))
+                        if self.moves_left_scale:
+                            game_values.append(file[f"moves_left_{dataset_id}"][:].reshape(-1, 1).astype(np.float32)
+                                               / self.moves_left_scale)
+                        values += list(np.concatenate(game_values, axis=1))
 
                     total_games += 1
 
@@ -281,10 +286,12 @@ class Create_Train_Test_Split:
 
 class Dataloader(tf.keras.utils.PyDataset):
     def __init__(self, states, policies, values, batch_size, weights=None, aux_heads=False,
-                 soft_policy_temperature=None, opponent_policy=False, value_width=1, input_dtype=None, *args, **kwargs):
+                 soft_policy_temperature=None, opponent_policy=False, value_width=1, input_dtype=None,
+                 moves_left=False, *args, **kwargs):
         super().__init__(*args, **kwargs)
         np.random.seed()
         self.aux_heads = aux_heads
+        self.moves_left = moves_left
         self.opponent_policy = opponent_policy
         self.value_width = value_width
         self.input_dtype = input_dtype
@@ -342,9 +349,16 @@ class Dataloader(tf.keras.utils.PyDataset):
             targets.append(soft / np.maximum(soft.sum(axis=1, keepdims=True), 1e-12))
         if opponent_policies is not None:
             targets.append(opponent_policies)
+        aux_end = values.shape[1] - 1 if self.moves_left else values.shape[1]
         if self.aux_heads:
-            targets.append(values[:, self.value_width:])
-        return states, tuple(targets), tuple(weights for _ in targets)
+            targets.append(values[:, self.value_width:aux_end])
+        target_weights = [weights for _ in targets]
+        if self.moves_left:
+            moves_left = values[:, -1:]
+            known = np.isfinite(moves_left[:, 0])
+            targets.append(np.where(np.isfinite(moves_left), moves_left, 0.0).astype(np.float32))
+            target_weights.append((weights * known).astype(np.float32))
+        return states, tuple(targets), tuple(target_weights)
 
 def Create_Dataset(folder_path,
                    num_previous_generations,
@@ -360,7 +374,8 @@ def Create_Dataset(folder_path,
                    soft_policy_temperature=None,
                    opponent_policy=False,
                    value_width=1,
-                   input_dtype=None):
+                   input_dtype=None,
+                   moves_left_scale=None):
     ((train_states, train_policies, train_values, train_weights),
      (test_states, test_policies, test_values, test_weights)) = Create_Train_Test_Split(
         folder_path,
@@ -373,21 +388,24 @@ def Create_Dataset(folder_path,
         max_sample_weight=max_sample_weight,
         aux_heads=aux_heads,
         opponent_policy=opponent_policy,
-        value_width=value_width).split()
+        value_width=value_width,
+        moves_left_scale=moves_left_scale).split()
 
     train_dataloader = Dataloader(train_states, train_policies, train_values, train_batch_size,
                                   weights=train_weights, aux_heads=aux_heads,
                                   soft_policy_temperature=soft_policy_temperature,
                                   opponent_policy=opponent_policy,
                                   value_width=value_width,
-                                  input_dtype=input_dtype)
+                                  input_dtype=input_dtype,
+                                  moves_left=bool(moves_left_scale))
     test_dataloader = Dataloader(test_states, test_policies, test_values,
                                  train_batch_size if test_batch_size is None else test_batch_size,
                                  weights=test_weights, aux_heads=aux_heads,
                                  soft_policy_temperature=soft_policy_temperature,
                                  opponent_policy=opponent_policy,
                                   value_width=value_width,
-                                  input_dtype=input_dtype)
+                                  input_dtype=input_dtype,
+                                  moves_left=bool(moves_left_scale))
     return train_dataloader, test_dataloader
 
 if __name__ == "__main__":

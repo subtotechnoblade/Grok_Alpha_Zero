@@ -47,6 +47,7 @@ class GomokuTrain(AlphaZeroConfig):
     # ---- exploration ----
     num_explore_actions_first = 4
     num_explore_actions_second = 3
+    explore_q_margin = 0.15
     c_puct_init = 2.0
     fpu_reduction = 0.2
     dirichlet_alpha = 0.05  # ~10 / 225 legal moves
@@ -59,8 +60,11 @@ class GomokuTrain(AlphaZeroConfig):
     opponent_policy = True
     soft_policy_temperature = 4.0
     wdl_head = True
-    value_discount = 0.99
+    value_discount = 1.0
+    moves_left_head = True
+    moves_left_utility = False
     full_search_prob = 0.25
+    full_search_prob_second = 0.5
     cheap_sims = 320
     escalate_policy = True
     escalate_value = True
@@ -90,9 +94,9 @@ class GomokuTrain(AlphaZeroConfig):
 train_config = GomokuTrain()
 
 
-PEAK_LR = 2.5e-3
+PEAK_LR = 5e-3
 LR_DROP = 1.5
-LR_DROP_EVERY = 2
+LR_DROP_EVERY = 4
 LR_FLOOR = 3.75e-4
 
 
@@ -109,6 +113,7 @@ optimizer_config = {
     "soft_policy_loss_weight": 1.0,
     "opponent_policy_loss_weight": 0.15,
     "aux_loss_weight": 0.25,
+    "moves_left_loss_weight": 1.0,
     "ema_decay": 0.99,
     "ema_bn_batches": 50,
     "checkpoint_value_weight": 0.1,  # value's weight in val_norm only; omit to use value_loss_weight

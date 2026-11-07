@@ -11,7 +11,7 @@ from warnings import warn
 
 import multiprocessing as mp
 
-from MCTS import MCTS
+from MCTS import MCTS, moves_left_utility
 from MCTS_Gumbel import MCTS_Gumbel
 from Playout_Cap import Playout_Cap, REASONS, completed_q_policy, policy_surprise
 
@@ -63,6 +63,7 @@ class Self_Play:
                                    c_puct_init=self.train_config["c_puct_init"],
                                    fpu_reduction=self.train_config.get("fpu_reduction", 0.0),
                                    forced_playouts=self.train_config.get("forced_playouts", 0.0),
+                                   explore_q_margin=self.train_config.get("explore_q_margin"),
                                    virtual_loss=self.train_config.get("virtual_loss", 1.0),
                                    leaves_per_batch=leaves_per_batch if self.generation > 0 else 1,
                                    max_collisions=self.train_config.get("max_collisions"),
@@ -71,7 +72,9 @@ class Self_Play:
                                    dirichlet_epsilon=dirichlet_epsilon,
                                    tau=1.0,
                                    fast_find_win=False,
-                                   track_draws=self.wdl)
+                                   track_draws=self.wdl,
+                                   track_moves_left=bool(train_config.get("moves_left_head", False)),
+                                   moves_left_utility=moves_left_utility(train_config))
         else:
             self.mcts_gumbel = self.create_MCTS_Gumbel()
 
@@ -110,6 +113,7 @@ class Self_Play:
         full = True  # the first root was built with noise
         actions_count = 0
         winner = -2
+        capped = False
         while winner == -2 and actions_count < self.train_config["max_actions"]:
             if _stop_requested["value"]:
                 return None  # Ctrl+C: drop the unfinished game, nothing is written
@@ -200,7 +204,8 @@ class Self_Play:
             if winner == -2:  # or else there will be an error, because you are pruning a winning move
                 if not self.train_config["use_gumbel"]:
                     if self.use_cap:
-                        full = self._explore(len(self.game.action_history)) or self.cap.full_search()
+                        ply = len(self.game.action_history)
+                        full = self._explore(ply) or self.cap.full_search(ply)
                         self.mcts.use_dirichlet = full  # root noise only on full searches
                     create_new_root = self.train_config.get("create_new_root", False)
                     self.mcts.prune_tree(action, create_new_root)
@@ -210,6 +215,7 @@ class Self_Play:
 
             actions_count += 1
             if actions_count == self.train_config["max_actions"] and winner == -2:
+                capped = True
                 winner = 0 # simple cutoff in case the games get way too long.
                 # winner == -2 guard: check_win already ran this ply, and a game can be
                 # WON on the max_actions-th move. The unguarded version overwrote those
@@ -273,9 +279,14 @@ class Self_Play:
         if self.train_config.get("aux_heads", False):
             aux_targets = self.game.compute_aux_targets(self.game.board, np.array(self.game.action_history))
             aux_targets = np.asarray(aux_targets, dtype=np.float32)[plies]
+        moves_left = None
+        if self.train_config.get("moves_left_head", False):
+            moves_left = (game_length - plies).astype(np.float32)
+            if capped:
+                moves_left[:] = np.nan
         weighted = self.record_cheap or self.surprise_weighting
         rows = (augmented_board_states, augmented_policies, augmented_values, opponent_policies, aux_targets,
-                sample_weights if weighted else None)
+                sample_weights if weighted else None, moves_left)
         self._write(rows, winner, game_length, search_counts)
         return board_states.shape[0]
 
@@ -296,7 +307,7 @@ class Self_Play:
             if rows is None:
                 return
             augmented_board_states, augmented_policies, augmented_values, opponent_policies, aux_targets, \
-                sample_weights = rows
+                sample_weights, moves_left = rows
             file["game_stats"][1] += augmented_board_states.shape[1]
 
             dataset_name = file.attrs.get("next_dataset")
@@ -336,6 +347,10 @@ class Self_Play:
                                         dtype=np.float32,
                                         data=aux_targets,
                                         chunks=None)
+
+                if moves_left is not None:
+                    file.create_dataset(f"moves_left_{dataset_name + inc}", maxshape=(None,), dtype=np.float32,
+                                        data=moves_left, chunks=None)
 
                 if sample_weights is not None:
                     file.create_dataset(f"sample_weights_{dataset_name + inc}",
@@ -551,7 +566,9 @@ def run_self_play(game_class,
 
     channel_spec = ChannelSpec({"inputs": (inputs_shape, wire_dtype)},
                                {"policy": (policy_shape, np.float32), "value": ((1,), np.float32),
-                                **({"draw": ((1,), np.float32)} if train_config.get("wdl_head", False) else {})},
+                                **({"draw": ((1,), np.float32)} if train_config.get("wdl_head", False) else {}),
+                                **({"moves_left": ((1,), np.float32)} if train_config.get("moves_left_head", False)
+                                   else {})},
                                max_rows=leaves_per_batch)
 
     print(

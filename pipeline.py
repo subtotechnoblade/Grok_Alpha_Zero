@@ -264,7 +264,9 @@ def Train_NN(game_class, build_model_fn, configs, generation, folder_path, save_
                                                        if train_config.get("soft_policy", False) else None,
                                                        opponent_policy=train_config.get("opponent_policy", False),
                                                        value_width=3 if train_config.get("wdl_head", False) else 1,
-                                                       input_dtype=train_config.get("nn_input_dtype"))
+                                                       input_dtype=train_config.get("nn_input_dtype"),
+                                                       moves_left_scale=train_config.get("moves_left_scale", 50.0)
+                                                       if train_config.get("moves_left_head", False) else None)
     model = train(train_dataloader, test_dataloader, model, learning_rate, configs,
                   run_dir=Path(run_dir).as_posix())
     Make_Generation_Folder(run_dir, generation + 1)
@@ -300,14 +302,17 @@ def Create_onnx(game_class, build_model_fn, configs, folder_path):
         wdl = infer_model.get_layer("wdl").output
         value = tf.keras.layers.Activation("linear", dtype="float32", name="value")(wdl[:, 0:1] - wdl[:, 2:3])
         draw = tf.keras.layers.Activation("linear", dtype="float32", name="draw")(wdl[:, 1:2])
-        infer_model = tf.keras.Model(inputs=infer_model.inputs[0],
-                                     outputs=[infer_model.get_layer("policy").output, value, draw])
-    elif len(infer_model.outputs) > 2:
-        infer_model = tf.keras.Model(inputs=infer_model.inputs[0],
-                                     outputs=[infer_model.get_layer("policy").output,
-                                              infer_model.get_layer("value").output])
+        outputs = [infer_model.get_layer("policy").output, value, draw]
+    else:
+        outputs = [infer_model.get_layer("policy").output, infer_model.get_layer("value").output]
+    if "moves_left" in infer_model.output_names:
+        scale = configs[1].get("moves_left_scale", 50.0)
+        raw = infer_model.get_layer("moves_left").output
+        outputs.append(tf.keras.layers.Rescaling(scale, dtype="float32", name="moves_left_plies")(raw))
+    if len(outputs) != len(infer_model.outputs):
+        infer_model = tf.keras.Model(inputs=infer_model.inputs[0], outputs=outputs)
     convert_to_onnx(infer_model, input_signature, f"{folder_path}/model.onnx",
-                    output_dtype=configs[1].get("nn_output_dtype"))
+                    output_dtype=configs[1].get("nn_output_dtype"), rename={"moves_left_plies": "moves_left"})
     print("Successfully converted to onnx\n")
 
 

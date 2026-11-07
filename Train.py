@@ -3,7 +3,7 @@ import os
 import tensorflow as tf
 
 from Net.Stablemax import Stablemax
-from Net.Alpha_Loss import Policy_Loss, Value_Loss, KLD
+from Net.Alpha_Loss import Policy_Loss, Value_Loss, KLD, Moves_Left_Loss
 from Net.Gumbel_Loss import Policy_Loss_Gumbel, Value_Loss_Gumbel, KLD_Gumbel
 
 from Net.Optimizers.adam import Adam
@@ -77,6 +77,9 @@ def train(train_dataloader, test_dataloader, model, learning_rate, configs: list
     if train_config.get("aux_heads", False):
         losses["aux"] = Value_Loss(dtype="float32")
         loss_weights["aux"] = optimizer_config.get("aux_loss_weight", 0.25)
+    if train_config.get("moves_left_head", False):
+        losses["moves_left"] = Moves_Left_Loss(dtype="float32")
+        loss_weights["moves_left"] = optimizer_config.get("moves_left_loss_weight", 1.0)
     model.compile(optimizer=optimizer,
                   loss=losses,
                   loss_weights=loss_weights,

@@ -11,7 +11,7 @@ def value_output(value, train_config):
 
 
 def extra_heads(trunk, policy_features, policy_channels, policy_size, train_config, bn_momentum, num_aux_heads=None):
-    """Training-only outputs, in this order: soft_policy, opponent_policy, aux. None of them are exported."""
+    """Extra outputs, in this order: soft_policy, opponent_policy, aux, moves_left. Only moves_left is exported."""
     outputs = []
     if train_config.get("soft_policy", False):
         soft = tf.keras.layers.BatchNormalization(momentum=bn_momentum)(trunk)
@@ -42,4 +42,17 @@ def extra_heads(trunk, policy_features, policy_channels, policy_size, train_conf
         aux = tf.keras.layers.BatchNormalization(momentum=bn_momentum)(aux)
         aux = tf.keras.layers.Activation("relu")(aux)
         outputs.append(tf.keras.layers.Dense(num_aux_heads, dtype="float32", name="aux")(aux))
+
+    if train_config.get("moves_left_head", False):
+        moves = tf.keras.layers.BatchNormalization(momentum=bn_momentum)(trunk)
+        moves = tf.keras.layers.Activation("relu")(moves)
+        moves = tf.keras.layers.Conv2D(32, (1, 1), padding="same", kernel_initializer='he_normal')(moves)
+        moves = tf.keras.layers.BatchNormalization(momentum=bn_momentum)(moves)
+        moves = tf.keras.layers.Activation("relu")(moves)
+        moves = tf.keras.layers.Concatenate()([tf.keras.layers.GlobalAveragePooling2D()(moves),
+                                               tf.keras.layers.GlobalMaxPooling2D()(moves)])
+        moves = tf.keras.layers.Dense(64, kernel_initializer='he_normal')(moves)
+        moves = tf.keras.layers.BatchNormalization(momentum=bn_momentum)(moves)
+        moves = tf.keras.layers.Activation("relu")(moves)
+        outputs.append(tf.keras.layers.Dense(1, dtype="float32", name="moves_left")(moves))
     return outputs

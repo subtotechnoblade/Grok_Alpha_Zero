@@ -45,7 +45,8 @@ def policy_surprise(child_visits, child_priors):
 
 def completed_q_policy(child_visits, child_values, child_priors, net_value, c_visit=50.0, c_scale=0.1):
     """Gumbel MuZero's improved policy softmax(log prior + sigma(completed Q)), from any search tree's root stats.
-    Unvisited moves get v_mix, the prior-weighted mean of the visited Q values mixed with the network value."""
+    Unvisited moves get v_mix, the prior-weighted mean of the visited Q values mixed with the network value.
+    Q is mapped from [-1, 1] to [0, 1] on a fixed scale, so a lost position's near-equal Qs give a near-prior target."""
     visits = np.asarray(child_visits, dtype=np.float64)
     values = np.asarray(child_values, dtype=np.float64)
     priors = np.maximum(np.asarray(child_priors, dtype=np.float64), 1e-12)
@@ -55,9 +56,7 @@ def completed_q_policy(child_visits, child_values, child_priors, net_value, c_vi
     q = np.where(seen, values / np.maximum(visits, 1), 0.0)
     weighted_q = (priors[seen] * q[seen]).sum() / priors[seen].sum() if seen.any() else 0.0
     v_mix = (float(net_value) + weighted_q * total) / (total + 1)
-    completed = np.where(seen, q, v_mix)
-    span = completed.max() - completed.min()
-    completed = (completed - completed.min()) / span if span > 0 else np.zeros_like(completed)
+    completed = (np.clip(np.where(seen, q, v_mix), -1.0, 1.0) + 1.0) / 2.0
     logits = np.log(priors) + (c_visit + visits.max()) * c_scale * completed
     logits -= logits.max()
     with np.errstate(under="ignore"):
@@ -68,6 +67,8 @@ def completed_q_policy(child_visits, child_values, child_priors, net_value, c_vi
 class Playout_Cap:
     def __init__(self, train_config):
         self.full_search_prob = float(train_config.get("full_search_prob", 1.0))
+        second = train_config.get("full_search_prob_second")
+        self.full_search_prob_second = self.full_search_prob if second is None else float(second)
         self.cheap_sims = int(train_config.get("cheap_sims", 128))
         self.triggers = {name: bool(train_config.get(f"escalate_{name}", False)) for name in ("policy", "value")}
         self.disagreement = float(train_config.get("escalate_disagreement", np.log(2)))
@@ -75,14 +76,16 @@ class Playout_Cap:
 
     @property
     def enabled(self):
-        return self.full_search_prob < 1.0
+        return min(self.full_search_prob, self.full_search_prob_second) < 1.0
 
     @property
     def needs_net_value(self):
         return self.triggers["value"]
 
-    def full_search(self):
-        return np.random.random() < self.full_search_prob
+    def full_search(self, ply=0):
+        """ply = moves already played; odd means the second player is to move."""
+        prob = self.full_search_prob_second if ply % 2 else self.full_search_prob
+        return np.random.random() < prob
 
     def escalate(self, child_visits, child_values, child_priors, net_value=0.0):
         """The reason a cheap search should become a full one, or None."""
