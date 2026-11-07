@@ -197,6 +197,36 @@ class SelfPlayTargetTest(unittest.TestCase):
             self.assertTrue(np.isnan(data[f"moves_left_{i}"]).all())
 
 
+class CheapPolicyScaleTest(unittest.TestCase):
+    def test_only_cheap_policy_targets_are_scaled(self):
+        import os
+        from Dataloader import Create_Train_Test_Split
+        folder = tempfile.mkdtemp()
+        gen = os.path.join(folder, "1")
+        os.makedirs(gen)
+        Make_Dataset_File(gen)
+        tc = qc.train_config.replace(**{**SETTINGS, "cheap_policy_targets": True})
+        session = FakeSession(Quoridor().get_input_state().shape, Quoridor().policy_shape[0], seed=0, scale=0.002)
+        np.random.seed(0)
+        for _ in range(3):
+            Self_Play(Quoridor(), session, qc.build_config, tc, mp.Lock(), gen, 1).play()
+        splits = {}
+        for scale in (1.0, 0.0):
+            (train, _) = Create_Train_Test_Split(folder, 4, test_percent=0.0, value_width=3, aux_heads=True,
+                                                 opponent_policy=True, cheap_policy_scale=scale).split()
+            splits[scale] = train
+        policies_on, values_on, weights_on = np.array(splits[1.0][1]), np.array(splits[1.0][2]), splits[1.0][3]
+        policies_off, values_off, weights_off = np.array(splits[0.0][1]), np.array(splits[0.0][2]), splits[0.0][3]
+        half = policies_on.shape[1] // 2
+        main_on, main_off = policies_on[:, :half].sum(1), policies_off[:, :half].sum(1)
+        self.assertTrue(np.any(main_off == 0.0))
+        self.assertTrue(np.any(main_off > 0.99))
+        np.testing.assert_allclose(main_on, 1.0, atol=1e-4)
+        np.testing.assert_array_equal(policies_on[:, half:], policies_off[:, half:])
+        np.testing.assert_array_equal(values_on, values_off)
+        np.testing.assert_array_equal(weights_on, weights_off)
+
+
 class DataloaderMaskTest(unittest.TestCase):
     def test_unknown_lengths_get_zero_weight(self):
         from Dataloader import Dataloader

@@ -19,7 +19,7 @@ class GomokuTrain(AlphaZeroConfig):
     initial_games_per_generation = 2000
     games_per_generation = 1000
     initial_positions_per_generation = 70000
-    positions_per_generation = 30000
+    positions_per_generation = 40000
     max_actions = 225
 
     # ---- self play workers / inference ----
@@ -37,7 +37,7 @@ class GomokuTrain(AlphaZeroConfig):
     dml_device_id = None  # 0 = 760M igpu, 1 = 2060
 
     # ---- search ----
-    MCTS_iteration_limit = 2000
+    MCTS_iteration_limit = 1000
     MCTS_time_limit = None
     leaves_per_batch = 16
     virtual_loss = 1.0
@@ -63,8 +63,8 @@ class GomokuTrain(AlphaZeroConfig):
     value_discount = 1.0
     moves_left_head = True
     moves_left_utility = False
-    full_search_prob = 0.25
-    full_search_prob_second = 0.5
+    full_search_prob = 0.35
+    full_search_prob_second = 0.6
     cheap_sims = 320
     escalate_policy = True
     escalate_value = True

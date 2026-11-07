@@ -323,6 +323,10 @@ class TrainConfig(ConfigBase):
         "Also record cheap positions, with a completed-Q policy target (softmax(log prior + sigma(completed Q))) "
         "instead of visit counts, at sample weight cheap_target_weight."))
     cheap_target_weight = Param(0.25, help="Sample weight of a cheap position's targets.", check=_non_negative)
+    cheap_policy_scale = Param(1.0, help=(
+        "Extra factor on a cheap position's policy loss only, applied in training (cheap rows are the ones stored at "
+        "cheap_target_weight). 0 = the policy learns from full searches only, the value still uses every position."),
+        check=_non_negative)
     completed_q_scale = Param(0.1, help="c_scale in sigma(q) = (50 + max visits) * c_scale * q.", check=_positive)
     surprise_weighting = Param(False, help=(
         "KataGo policy surprise weighting: a recorded full search gets weight 0.5 + 0.5 * KL(target || prior) / "

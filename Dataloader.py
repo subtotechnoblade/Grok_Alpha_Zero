@@ -114,10 +114,14 @@ class Create_Train_Test_Split:
                  aux_heads=False,
                  opponent_policy=False,
                  value_width=1,
-                 moves_left_scale=None):
+                 moves_left_scale=None,
+                 cheap_policy_scale=1.0,
+                 cheap_target_weight=0.25):
         self.parent_path = parent_path
         self.aux_heads = aux_heads
         self.moves_left_scale = moves_left_scale
+        self.cheap_policy_scale = cheap_policy_scale
+        self.cheap_target_weight = cheap_target_weight
         self.value_width = value_width
         self.opponent_policy = opponent_policy
         np.random.seed()
@@ -209,15 +213,20 @@ class Create_Train_Test_Split:
                     for dataset_id in range(first_dataset_id, first_dataset_id + augmentations):
                         game_boards = file[f"boards_{dataset_id}"]
                         states += list(game_boards)
+                        game_policies = file[f"policies_{dataset_id}"][:]
                         if f"sample_weights_{dataset_id}" in file:
-                            base += list(file[f"sample_weights_{dataset_id}"][:])
+                            game_weights = file[f"sample_weights_{dataset_id}"][:]
+                            base += list(game_weights)
+                            if self.cheap_policy_scale != 1.0:
+                                cheap = np.isclose(game_weights, self.cheap_target_weight)
+                                game_policies[cheap] *= self.cheap_policy_scale
                         else:
                             base += [1.0] * len(game_boards)
                         if self.opponent_policy:
-                            policies += list(np.concatenate([file[f"policies_{dataset_id}"][:],
+                            policies += list(np.concatenate([game_policies,
                                                              file[f"opponent_policies_{dataset_id}"][:]], axis=1))
                         else:
-                            policies += list(file[f"policies_{dataset_id}"])
+                            policies += list(game_policies)
                         game_values = [file[f"values_{dataset_id}"][:]]
                         if self.aux_heads:
                             game_values.append(file[f"aux_heads_{dataset_id}"][:].reshape(len(game_values[0]), -1))
@@ -375,7 +384,9 @@ def Create_Dataset(folder_path,
                    opponent_policy=False,
                    value_width=1,
                    input_dtype=None,
-                   moves_left_scale=None):
+                   moves_left_scale=None,
+                   cheap_policy_scale=1.0,
+                   cheap_target_weight=0.25):
     ((train_states, train_policies, train_values, train_weights),
      (test_states, test_policies, test_values, test_weights)) = Create_Train_Test_Split(
         folder_path,
@@ -389,7 +400,9 @@ def Create_Dataset(folder_path,
         aux_heads=aux_heads,
         opponent_policy=opponent_policy,
         value_width=value_width,
-        moves_left_scale=moves_left_scale).split()
+        moves_left_scale=moves_left_scale,
+        cheap_policy_scale=cheap_policy_scale,
+        cheap_target_weight=cheap_target_weight).split()
 
     train_dataloader = Dataloader(train_states, train_policies, train_values, train_batch_size,
                                   weights=train_weights, aux_heads=aux_heads,

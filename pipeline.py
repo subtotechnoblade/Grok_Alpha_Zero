@@ -266,7 +266,9 @@ def Train_NN(game_class, build_model_fn, configs, generation, folder_path, save_
                                                        value_width=3 if train_config.get("wdl_head", False) else 1,
                                                        input_dtype=train_config.get("nn_input_dtype"),
                                                        moves_left_scale=train_config.get("moves_left_scale", 50.0)
-                                                       if train_config.get("moves_left_head", False) else None)
+                                                       if train_config.get("moves_left_head", False) else None,
+                                                       cheap_policy_scale=train_config.get("cheap_policy_scale", 1.0),
+                                                       cheap_target_weight=train_config.get("cheap_target_weight", 0.25))
     model = train(train_dataloader, test_dataloader, model, learning_rate, configs,
                   run_dir=Path(run_dir).as_posix())
     Make_Generation_Folder(run_dir, generation + 1)
