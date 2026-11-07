@@ -453,7 +453,7 @@ def Run(game_class, build_model_fn, configs, run_dir):
             raise RuntimeError("Main process stopped")
 
 
-    if "TRT_cache" not in os.listdir(current_path) and train_config["use_tensorrt"]:
+    if not os.path.exists(f"{current_path}/TRT_cache/model_ctx.onnx") and train_config["use_tensorrt"]:
         p = mp.Process(target=cache_tensorrt,
                        args=(game_class, configs, current_path))
         p.start()

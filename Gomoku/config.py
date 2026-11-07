@@ -24,6 +24,7 @@ class GomokuTrain(AlphaZeroConfig):
 
     # ---- self play workers / inference ----
     num_workers = 24
+    worker_nice = 10
     use_gpu = True
     use_tensorrt = True
     trt_fp16 = True

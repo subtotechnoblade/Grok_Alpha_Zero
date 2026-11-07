@@ -374,6 +374,8 @@ def self_play_task(worker_id,
     # runs out. Everything before the loop is paid ONCE instead of once per game: the
     # process spawn, the session, the numba warm up, and the memo below.
     signal.signal(signal.SIGINT, _on_sigint)
+    if train_config.get("worker_nice", 0) and hasattr(os, "nice"):
+        os.nice(train_config["worker_nice"])
     np.random.seed()  # once per PROCESS. Never per game: pointless at best, and a fixed
     # value here would correlate every worker's games with each other.
     import onnxruntime as rt

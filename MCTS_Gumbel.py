@@ -586,6 +586,8 @@ class MCTS_Gumbel:
 
         current_iteration = 0
         current_phase = 0
+        if getattr(self.root, "child_logit_priors", None) is None:
+            self.create_expand_root()
         top_gumbel_logits = self.root.child_logit_priors.copy()
 
         if self.use_gumbel_noise:

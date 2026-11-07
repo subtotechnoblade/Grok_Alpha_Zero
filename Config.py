@@ -204,6 +204,10 @@ class TrainConfig(ConfigBase):
     num_workers = Param(help=(
         "Parallel self play processes. They share one inference server."),
         check=_positive)
+    worker_nice = Param(0, help=(
+        "Lower each self play worker's CPU priority by this (os.nice; ignored on Windows) so the inference "
+        "server is not starved when workers outnumber cores. 0 = same priority as the server."),
+        check=_non_negative)
     use_gpu = Param(True, help="Run self play inference on the GPU.")
     use_tensorrt = Param(False, help=(
         "TensorRT execution provider (needs use_gpu, an NVIDIA card, and the "
