@@ -191,7 +191,7 @@ def Validate_Configs(configs):
 
 
 def Make_Generation_Folder(run_dir, generation):
-    os.makedirs(gen_path(run_dir, generation), exist_ok=False)
+    os.makedirs(Path(gen_path(run_dir, generation)).resolve(), exist_ok=False)
 
 
 def Make_Dataset_File(folder_path):

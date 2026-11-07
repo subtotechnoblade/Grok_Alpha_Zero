@@ -299,7 +299,11 @@ class Self_Play:
                 sample_weights = rows
             file["game_stats"][1] += augmented_board_states.shape[1]
 
-            dataset_name = sum(key.startswith("boards_") for key in file.keys())  # starts from 0
+            dataset_name = file.attrs.get("next_dataset")
+            if dataset_name is None:
+                dataset_name = sum(key.startswith("boards_") for key in file.keys())
+            dataset_name = int(dataset_name)
+            file.attrs["next_dataset"] = dataset_name + augmented_policies.shape[0]
             for inc in range(augmented_policies.shape[0]):
                 file.create_dataset(f"boards_{dataset_name + inc}",
                                     maxshape=(None, *augmented_board_states[inc].shape[1:]),
