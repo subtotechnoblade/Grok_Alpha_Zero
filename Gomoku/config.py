@@ -54,7 +54,7 @@ class GomokuTrain(AlphaZeroConfig):
     dirichlet_epsilon = 0.25
 
     # ---- training targets ----
-    q_weight = 0.25
+    q_weight = 0.5
     aux_heads = True
     soft_policy = True
     opponent_policy = True
@@ -82,7 +82,7 @@ class GomokuTrain(AlphaZeroConfig):
     # ---- dataset window ----
     num_previous_generations = 5
     train_percent = 1.0
-    train_decay = 0.5
+    train_decay = 0.2
     test_percent = 0.1
     test_decay = 0.025
     dedup_average = True
@@ -108,7 +108,9 @@ def lr_schedule(generation):
 optimizer_config = {
     "optimizer": "nadam",  # ["adam", "nadam", "muon", "sgd"]
     "gradient_accumulation_steps": None,
-    "train_epochs": 3,
+    "train_epochs": 4,
+    "head_epochs": {"wdl": 1, "moves_left": 1, "aux": 1},
+    "head_after_scale": 0.2,
     "value_loss_weight": 0.25,
     "soft_policy_loss_weight": 1.0,
     "opponent_policy_loss_weight": 0.15,

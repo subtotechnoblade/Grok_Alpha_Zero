@@ -12,7 +12,8 @@ from Net.Optimizers.muon import Muon
 from Net.Optimizers.ortho_grad import Orthograd
 from Net.Optimizers.grok_fast import Grokfast_EMA
 from Net.Schedules import WarmupCosine
-from Net.Callbacks import NormalizedValLoss, EMAWeights
+from Net.Callbacks import NormalizedValLoss, EMAWeights, GradientGate, HeadEpochs
+from Net.Heads import LAYER_GROUPS
 
 
 def train(train_dataloader, test_dataloader, model, learning_rate, configs: list[dict],
@@ -40,6 +41,22 @@ def train(train_dataloader, test_dataloader, model, learning_rate, configs: list
             warmup_frac=optimizer_config.get("lr_warmup_frac", 0.05),
             floor_frac=optimizer_config.get("lr_floor_frac", 0.05))
     optimizer = optimizer(**kwargs)
+    if optimizer_config.get("weight_decay_exclude"):
+        optimizer.exclude_from_weight_decay(var_names=list(optimizer_config["weight_decay_exclude"]))
+    if optimizer_config.get("lr_multipliers"):
+        optimizer.lr_multipliers = {var.path: float(mult)
+                                    for group, mult in optimizer_config["lr_multipliers"].items()
+                                    for layer in LAYER_GROUPS[group](model) for var in layer.trainable_variables}
+        print("Learning rate multipliers: " + ", ".join(f"{group} x{mult}" for group, mult in
+                                                         optimizer_config["lr_multipliers"].items())
+              + f" ({len(optimizer.lr_multipliers)} variables)")
+    if optimizer_config.get("wd_multipliers"):
+        optimizer.wd_multipliers = {var.path: float(mult)
+                                    for group, mult in optimizer_config["wd_multipliers"].items()
+                                    for layer in LAYER_GROUPS[group](model) for var in layer.trainable_variables}
+        print("Weight decay multipliers: " + ", ".join(f"{group} x{mult}" for group, mult in
+                                                       optimizer_config["wd_multipliers"].items())
+              + f" ({len(optimizer.wd_multipliers)} variables)")
 
     # order matters, grads -> orthograd -> grokfast EMA filter -> optimizer
     # orthograd(grokfast_EMA(base_optimizer))
@@ -80,15 +97,29 @@ def train(train_dataloader, test_dataloader, model, learning_rate, configs: list
     if train_config.get("moves_left_head", False):
         losses["moves_left"] = Moves_Left_Loss(dtype="float32")
         loss_weights["moves_left"] = optimizer_config.get("moves_left_loss_weight", 1.0)
-    model.compile(optimizer=optimizer,
-                  loss=losses,
-                  loss_weights=loss_weights,
-                  weighted_metrics={"policy": tf.keras.metrics.KLDivergence(name="policy_kld")}
-                  )
+    limits = {name: int(n) for name, n in (optimizer_config.get("head_epochs") or {}).items()
+              if name in losses and int(n) < optimizer_config["train_epochs"]}
+    gates = {name: tf.Variable(1.0, trainable=False, dtype="float32", name=f"{name}_gate") for name in limits}
+    train_model, renamed = model, {}
+    if gates:
+        outputs = [GradientGate(gates[name], name=f"{name}_gated")(out) if name in gates else out
+                   for name, out in zip(model.output_names, model.outputs)]
+        train_model = tf.keras.Model(inputs=model.inputs, outputs=outputs)
+        renamed = {name: f"{name}_gated" for name in gates}
+        losses = {renamed.get(k, k): v for k, v in losses.items()}
+        loss_weights = {renamed.get(k, k): v for k, v in loss_weights.items()}
+        print("Head epoch limits: " + ", ".join(f"{name} {limit}" for name, limit in limits.items()))
+    value_out = renamed.get(value_name, value_name)
 
-    baseline = model.evaluate(test_dataloader, verbose=0, return_dict=True)
-    value_key = f"val_{value_name}_loss"
-    baseline = {f"val_{k}": float(v) for k, v in baseline.items() if k in ("policy_loss", f"{value_name}_loss")}
+    train_model.compile(optimizer=optimizer,
+                        loss=losses,
+                        loss_weights=loss_weights,
+                        weighted_metrics={"policy": tf.keras.metrics.KLDivergence(name="policy_kld")}
+                        )
+
+    baseline = train_model.evaluate(test_dataloader, verbose=0, return_dict=True)
+    value_key = f"val_{value_out}_loss"
+    baseline = {f"val_{k}": float(v) for k, v in baseline.items() if k in ("policy_loss", f"{value_out}_loss")}
     print(f"Pre-training val: policy {baseline['val_policy_loss']:.4f} {value_name} {baseline[value_key]:.4f}")
 
     # must precede the checkpoint, it writes val_norm
@@ -111,13 +142,15 @@ def train(train_dataloader, test_dataloader, model, learning_rate, configs: list
         callbacks.insert(0, EMAWeights(optimizer_config["ema_decay"], test_dataloader, train_dataloader,
                                        bn_batches=optimizer_config.get("ema_bn_batches", 50)))
         validation_data = None
+    if gates:
+        callbacks.insert(0, HeadEpochs(gates, limits, optimizer_config.get("head_after_scale", 0.0)))
 
-    model.fit(train_dataloader,
-              validation_data=validation_data,
-              epochs=optimizer_config["train_epochs"],
-              callbacks=callbacks)
+    train_model.fit(train_dataloader,
+                    validation_data=validation_data,
+                    epochs=optimizer_config["train_epochs"],
+                    callbacks=callbacks)
 
-    model.load_weights(tmp_best)
+    train_model.load_weights(tmp_best)
     os.remove(tmp_best)
     return model
 

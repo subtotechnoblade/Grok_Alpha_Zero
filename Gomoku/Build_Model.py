@@ -38,7 +38,8 @@ def build_model(input_shape, policy_shape, configs):
     # pre activation
     policy = tf.keras.layers.BatchNormalization(momentum=bn_momentum)(x)
     policy = tf.keras.layers.Activation("relu")(policy)
-    policy = tf.keras.layers.Conv2D(32, (3, 3), padding="same", kernel_initializer='he_normal')(policy)
+    policy = tf.keras.layers.Conv2D(build_config.get("policy_head_filters", 32), (3, 3), padding="same",
+                                    kernel_initializer='he_normal')(policy)
 
     policy = tf.keras.layers.BatchNormalization(momentum=bn_momentum)(policy)
     policy_features = tf.keras.layers.Activation("relu")(policy)

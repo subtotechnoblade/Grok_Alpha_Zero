@@ -47,6 +47,35 @@ class EMAWeights(tf.keras.callbacks.Callback):
             logs.update({f"val_{k}": float(v) for k, v in val.items()})
 
 
+class GradientGate(tf.keras.layers.Layer):
+    """Identity forward, gradient multiplied by a shared 0/1 variable. Losses and metrics stay unchanged."""
+
+    def __init__(self, gate, **kwargs):
+        super().__init__(dtype="float32", **kwargs)
+        self.gate = gate
+
+    def call(self, x):
+        frozen = tf.stop_gradient(x)
+        return frozen + tf.cast(self.gate, x.dtype) * (x - frozen)
+
+
+class HeadEpochs(tf.keras.callbacks.Callback):
+    """Opens each head's gradient gate for its first limits[name] epochs, then scales its gradient by after."""
+
+    def __init__(self, gates, limits, after=0.0):
+        super().__init__()
+        self.gates = gates
+        self.limits = limits
+        self.after = float(after)
+
+    def on_epoch_begin(self, epoch, logs=None):
+        for name, gate in self.gates.items():
+            target = 1.0 if epoch < self.limits[name] else self.after
+            if abs(float(gate.numpy()) - target) > 1e-6:
+                print(f"\n{name} head gradient x{target:g} from epoch {epoch + 1}")
+            gate.assign(target)
+
+
 class NormalizedValLoss(tf.keras.callbacks.Callback):
     """logs['val_norm'] = weighted sum of each val loss divided by its baseline value: the
     pre-training val loss when given and finite, else the first-epoch value.

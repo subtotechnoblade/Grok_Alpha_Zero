@@ -19,12 +19,25 @@ class Nadam(optimizer.Optimizer):
 
     def build(self, variables):
         super().build(variables)
+        multipliers = getattr(self, "lr_multipliers", None) or {}
+        self._lr_scale = [float(multipliers.get(getattr(var, "path", var.name), 1.0)) for var in variables]
 
         self._momentums = []
         self._velocities = []
         for var in variables:
             self._momentums.append(self.add_variable_from_reference(var, "momentum"))
             self._velocities.append(self.add_variable_from_reference(var, "velocity"))
+
+    def _apply_weight_decay(self, variables):
+        multipliers = getattr(self, "wd_multipliers", None) or {}
+        if self.weight_decay is None or not multipliers:
+            return super()._apply_weight_decay(variables)
+        for variable in variables:
+            if self._use_weight_decay(variable):
+                lr = ops.cast(self.learning_rate, variable.dtype)
+                wd = ops.cast(self.weight_decay * multipliers.get(getattr(variable, "path", variable.name), 1.0),
+                              variable.dtype)
+                variable.assign(variable - variable * wd * lr)
 
     def update_step(self, gradient, variable, learning_rate):
         if gradient is None:
@@ -55,7 +68,7 @@ class Nadam(optimizer.Optimizer):
         nesterov = (m_hat * beta_1) + ((1.0 - beta_1) * gradient) / (1.0 - beta_1_t)
         u = nesterov / (ops.sqrt(v_hat) + epsilon)
 
-        final_u = u * learning_rate
+        final_u = u * learning_rate * self._lr_scale[self._get_variable_index(variable)]
 
         variable.assign_sub(final_u)
 

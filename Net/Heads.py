@@ -10,6 +10,32 @@ def value_output(value, train_config):
     return tf.keras.layers.Activation("tanh", dtype="float32", name="value")(value)
 
 
+def _source(tensor):
+    op = tensor._keras_history.operation
+    while not isinstance(op, tf.keras.layers.Layer):
+        tensor = op.input
+        op = tensor._keras_history.operation
+    return tensor, op
+
+
+def policy_head_layers(model):
+    """The policy head's weighted layers: the conv and BatchNorm before policy_2, policy_2 itself and any other conv
+    reading the same features (the opponent policy). Found through the graph, Cast ops included."""
+    policy_2 = model.get_layer("policy_2")
+    features, op = _source(policy_2.input)
+    layers = []
+    while len(layers) < 2:
+        _, op = _source(op.input)
+        if op.weights:
+            layers.append(op)
+    siblings = [l for l in model.layers if isinstance(l, tf.keras.layers.Conv2D) and l is not policy_2
+                and _source(l.input)[0] is features]
+    return layers + [policy_2] + siblings
+
+
+LAYER_GROUPS = {"policy_head": policy_head_layers}
+
+
 def extra_heads(trunk, policy_features, policy_channels, policy_size, train_config, bn_momentum, num_aux_heads=None):
     """Extra outputs, in this order: soft_policy, opponent_policy, aux, moves_left. Only moves_left is exported."""
     outputs = []
