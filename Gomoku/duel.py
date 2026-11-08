@@ -87,9 +87,9 @@ def main():
     players = {"new": (args.new_run, args.new), "old": (args.old_run, args.old)}
     jobs = []
     per_cell = args.games_per_opening // 2
-    for opening in args.openings:
-        for new_black in (True, False):
-            for _ in range(per_cell):
+    for _ in range(per_cell):
+        for opening in args.openings:
+            for new_black in (True, False):
                 black, white = ("new", "old") if new_black else ("old", "new")
                 jobs.append({"id": len(jobs), "opening": opening, "black": black, "white": white,
                              "seed": int(np.random.randint(2 ** 31))})
@@ -124,9 +124,17 @@ def main():
         key = (r["opening"], "new black" if new_colour == -1 else "new white")
         w, d, l = cells.get(key, (0, 0, 0))
         cells[key] = (w + (points == 1), d + (points == 0.5), l + (points == 0))
+        by_colour = {side: [0.0, 0] for side in ("new black", "new white")}
+        for (_, side), (w, d, l) in cells.items():
+            by_colour[side][0] += w + 0.5 * d
+            by_colour[side][1] += w + d + l
+        rates = [by_colour[s][0] / by_colour[s][1] for s in by_colour if by_colour[s][1]]
+        balanced = f"  balanced {sum(rates) / len(rates):.0%}" if len(rates) == 2 else ""
         print(f"[{done}/{len(jobs)}] {r['opening']:<8} black {r['black']} white {r['white']}  "
               f"winner {'draw' if r['winner'] == 0 else 'black' if r['winner'] == -1 else 'white'}  "
               f"{len(r['moves'])} moves  |  gen {args.new} {score['new']:.1f} - {score['old']:.1f} gen {args.old}  "
+              f"(new as black {by_colour['new black'][0]:.1f}/{by_colour['new black'][1]}, "
+              f"as white {by_colour['new white'][0]:.1f}/{by_colour['new white'][1]}{balanced})  "
               f"({(time.time() - t0) / 60:.1f} min)", flush=True)
 
     for p in procs:
