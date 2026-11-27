@@ -36,7 +36,8 @@ def policy_head_layers(model):
 LAYER_GROUPS = {"policy_head": policy_head_layers}
 
 
-def extra_heads(trunk, policy_features, policy_channels, policy_size, train_config, bn_momentum, num_aux_heads=None):
+def extra_heads(trunk, policy_features, policy_channels, policy_size, train_config, bn_momentum, num_aux_heads=None,
+                opponent_own_head=False):
     """Extra outputs, in this order: soft_policy, opponent_policy, aux, moves_left. Only moves_left is exported."""
     outputs = []
     if train_config.get("soft_policy", False):
@@ -50,7 +51,14 @@ def extra_heads(trunk, policy_features, policy_channels, policy_size, train_conf
         outputs.append(tf.keras.layers.Activation("softmax", dtype="float32", name="soft_policy")(soft))
 
     if train_config.get("opponent_policy", False):
-        opponent = tf.keras.layers.Conv2D(policy_channels, (1, 1), padding="same", dtype="float32")(policy_features)
+        features = policy_features
+        if opponent_own_head:
+            features = tf.keras.layers.BatchNormalization(momentum=bn_momentum)(trunk)
+            features = tf.keras.layers.Activation("relu")(features)
+            features = tf.keras.layers.Conv2D(32, (3, 3), padding="same", kernel_initializer='he_normal')(features)
+            features = tf.keras.layers.BatchNormalization(momentum=bn_momentum)(features)
+            features = tf.keras.layers.Activation("relu")(features)
+        opponent = tf.keras.layers.Conv2D(policy_channels, (1, 1), padding="same", dtype="float32")(features)
         opponent = tf.keras.layers.Reshape((policy_size,), dtype="float32")(opponent)
         outputs.append(tf.keras.layers.Activation("softmax", dtype="float32", name="opponent_policy")(opponent))
 

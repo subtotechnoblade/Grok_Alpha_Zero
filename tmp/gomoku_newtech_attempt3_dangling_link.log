@@ -1,0 +1,143 @@
+=== gomoku new tech start Fri Nov  6 19:55:06 EST 2026, run folder /home/dev/grok_runs/gomoku_newtech/Grok_Zero_Train ===
+Training Gomoku, output goes to /mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/Gomoku/Grok_Zero_Train
+GomokuTrain  (* = changed from default)
+  total_generations                     100          100  Generations to train. One generation = self play -> train -> export. Training can be stopped and resumed at any point.
+ *games_per_generation                 1000   (required)  Self play games per generation. More = better data, slower loop.
+ *initial_games_per_generation         2000         None  Games for generation 0 only, which has no network and is the base every later generation bootstraps from. None = use games_per_generation.
+ *positions_per_generation            30000         None  Stop self play once this many positions (moves, before augmentation) are recorded instead of after a game count, so shorter games do not shrink the training set. Overshoots by at most one game per worker. None = use games_per_generation.
+ *initial_positions_per_generation        70000         None  positions_per_generation for generation 0 only. None = use positions_per_generation, or the game counts if that is None too.
+ *max_actions                           225   (required)  Hard cap on game length. Reaching it WITHOUT a win is scored a draw.
+ *num_workers                            24   (required)  Parallel self play processes. They share one inference server.
+ *worker_nice                            10            0  Lower each self play worker's CPU priority by this (os.nice; ignored on Windows) so the inference server is not starved when workers outnumber cores. 0 = same priority as the server.
+  use_gpu                              True         True  Run self play inference on the GPU.
+ *use_tensorrt                         True        False  TensorRT execution provider (needs use_gpu, an NVIDIA card, and the tensorrt requirements file). ~45-120s engine build per generation.
+  trt_fp16                             True         True  Let TensorRT pick fp16 kernels. Inference only - independent of the TRAINING precision in build_config["mixed_precision"].
+  use_inference_server                 True         True  Batch all workers' requests through one server process. Keep True unless debugging - per-worker sessions duplicate GPU memory.
+ *max_cache_depth                         3           15  Memoise network outputs for positions shallower than this ply. Only the opening region repeats across games, deep entries never hit.
+ *symmetric_cache_evals                True        False  Average every memoised position over the game's board symmetries (needs apply_symmetry / undo_symmetry / num_symmetries on the game). Removes orientation noise in the opening, where one net's bias repeats every game.
+ *random_symmetry_evals                True        False  Evaluate every other position under one random board symmetry, so the net's orientation bias deeper in the tree averages out instead of steering every game the same way. Free: same number of evals.
+ *nn_input_dtype                      uint8         None  Network input dtype: None = float32, 'uint8' = states go to the GPU as bytes (4x less to copy) and the model casts them itself. uint8 needs every state value in 0..255. int8 is not offered: TensorRT rejects int8 inputs without quantization scales.
+ *nn_output_dtype                   float16         None  Network output dtype: None = float32, 'float16' = the exported ONNX casts every output to float16, halving the GPU-to-host copy. The inference server still hands workers float32.
+  dml_device_id                        None         None  Pin the DirectML adapter on multi-GPU machines (None = default). On this machine: 0 = 760M igpu, 1 = RTX 2060.
+ *MCTS_iteration_limit                 2000          250  Simulations per move. Depth grows only with the LOG of this, at the effective branching factor the policy leaves open.
+  MCTS_time_limit                      None         None  Seconds per move instead of a sim count. Leave None for training - variable sim counts make inconsistent policy targets.
+  use_njit                             None         None  Force numba on/off for the search kernels. None = on.
+ *create_new_root                     False         True  Discard the tree between SELF PLAY moves so the recorded policy target is exactly this position's fresh sims under this dirichlet draw. With reuse, ~50-70% of the target was inherited visits sharpened toward the incumbent move. Play-time keeps reuse: there visits are compute, not a training label.
+ *q_weight                             0.25          0.2  Value target = (1-q)*z + q*rootQ. 0 = pure game outcome (unbiased, noisy), 1 = pure search value (suffers the horizon effect).
+ *aux_heads                            True        False  Train an extra head on the game's compute_aux_targets, (positions, num_aux_heads, 1) per game. Loss weight: optimizer_config aux_loss_weight. Not exported to ONNX.
+ *soft_policy                          True        False  Train a second policy head on the search policy flattened to pi^(1/T). Loss weight: optimizer_config soft_policy_loss_weight. Not exported to ONNX.
+ *opponent_policy                      True        False  Train an extra policy head on the opponent's reply: the next position's search policy, mapped into the mover's frame by the game's opponent_policy_perm (None = same frame). Loss weight: optimizer_config opponent_policy_loss_weight. Not exported to ONNX.
+ *wdl_head                             True        False  Value head predicts win/draw/loss (softmax, crossentropy) instead of one tanh value. The ONNX export keeps value = W - L and adds a draw output; the search backs up draws and the target blends the game result with the searched W/D/L by q_weight.
+  soft_policy_temperature               4.0          4.0  T for the soft policy target. 1 = same target as the main policy head.
+ *value_discount                       0.99          1.0  Decisive results decay by this per ply to the end: a win n plies away targets +discount^n, a loss -discount^n, so faster wins and slower losses score better. 1.0 = off.
+ *full_search_prob                     0.25          1.0  Playout cap randomization: chance a move gets the full MCTS_iteration_limit search (with root noise) and is recorded. Other moves run cheap_sims without noise and only pick the move. 1.0 = off. Exploration-ply moves are always full.
+ *cheap_sims                            320          128  Sims for a cheap (unrecorded) search.
+ *escalate_policy                      True        False  Continue a cheap search to the full budget and record it when the most visited move's prior is below the network's favourite by more than escalate_disagreement (log of the ratio).
+  escalate_disagreement               0.693        0.693  log(prior of favourite / prior of the search's move) that escalates. 0.693 = the search chose a move rated below half the favourite.
+ *escalate_value                       True        False  Same, when |root Q - network value| is above escalate_value_gap. Costs one extra network call per cheap search.
+  escalate_value_gap                    0.3          0.3  Value gap that escalates. Absolute, so escalation fades as the value head improves.
+ *cheap_policy_targets                 True        False  Also record cheap positions, with a completed-Q policy target (softmax(log prior + sigma(completed Q))) instead of visit counts, at sample weight cheap_target_weight.
+  cheap_target_weight                  0.25         0.25  Sample weight of a cheap position's targets.
+  completed_q_scale                     0.1          0.1  c_scale in sigma(q) = (50 + max visits) * c_scale * q.
+ *surprise_weighting                   True        False  KataGo policy surprise weighting: a recorded full search gets weight 0.5 + 0.5 * KL(target || prior) / mean KL over that game's full searches, so weights still average 1.
+ *forced_playouts                       2.0          0.0  KataGo forced playouts k on searches with root noise: each root child gets at least sqrt(k * prior * root visits) visits, and the policy target (and the sampled move) takes those forced visits back wherever that keeps the child's PUCT below the best child's. KataGo uses 2. 0 = off.
+  opening_actions                        []           []  Forced-opening book: [[action, prob], ...] applied to move 0. Probabilities may sum below 1, the remainder plays the search move. Partial books re-falsify beliefs the search refuses to test; a 100% book previously produced the always-draw network - keep it partial.
+ *opening_positions            [[[[7, 7], [8, 7], [8, 3]], 0.5]]           []  Starting-position book: [[[action, ...], prob], ...]. A game starts from a sampled move sequence, the remainder starts from the empty board. The book's own moves are not recorded as training positions.
+ *num_explore_actions_first               4            3  Plies sampled at tau=1 for the FIRST player (its first N moves). Nearly the only entropy source in self play - root noise cannot overturn a value gap at practical sim counts.
+  num_explore_actions_second              3            3  Same for the second player.
+ *num_previous_generations                5            4  How many past generations join the training pool (replay buffer).
+  train_percent                         1.0          1.0  Fraction of the newest generation's games used for training.
+ *train_decay                           0.5          0.1  SUBTRACTED from train_percent per generation back (0.1 -> 100%, 90%, 80%...). Deliberately gentle: the near-flat window is a replay buffer that stops one bad generation from steering training.
+  test_percent                          0.1          0.1  Fraction of games held out for validation, split BY GAME so a position and its mirror can't straddle the split.
+ *test_decay                          0.025         0.01  Subtracted from test_percent per generation back.
+  dedup_average                        True         True  Merge byte-identical states; targets become the occurrence-weighted mean and the occurrence count becomes the sample weight. Removes duplicate-label noise without deweighting the opening.
+ *max_sample_weight                      32         None  Split any deduped train sample heavier than this into equal copies spread across batches. Same objective, without one position dominating a batch. None = off.
+  train_batch_size                     1024         1024  Samples per training batch.
+  test_batch_size                      None         None  None = use train_batch_size.
+ *c_puct_init                           2.0          1.5  Exploration width. Higher spreads visits across siblings, which costs search depth. Root dirichlet noise, not this, is the mechanism for reconsidering a move the prior dismissed.
+ *fpu_reduction                         0.2          0.0  First play urgency. Unvisited children score Q = (parent's mean child Q) - fpu_reduction instead of 0, so a side that is losing deepens its best replies rather than trying every legal move first. 0 = unvisited Q is 0.
+ *leaves_per_batch                       16            1  Leaves each worker selects under virtual loss before one network call. 1 = classic sequential search, bit-identical to the unbatched MCTS. The inference server and the TensorRT profile are sized num_workers x this.
+  virtual_loss                          1.0          1.0  How much each in-flight visit counts as a loss while its leaf waits for the network. 0 = in-flight visits only add visits.
+  max_collisions                       None         None  Selections landing on a leaf already in the batch before the batch is sent early. None = leaves_per_batch.
+ *dirichlet_alpha                      0.05         1.33  Root noise concentration, rule of thumb 10 / branching factor.
+  dirichlet_epsilon                    0.25         0.25  Noise mixing weight at the root: (1-eps)*prior + eps*Dir(alpha).
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1794012907.619680   13573 cuda_dnn.cc:8310] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1794012907.625127   13573 cuda_blas.cc:1418] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+Checking for a board attribute: Pass
+
+Checking if board is a numpy array: Pass
+
+Checking for a next_player attribute: Pass
+
+Checking for an action_history attribute: Pass
+
+Checking for a policy shape attribute: Pass
+
+Checking if get_legal_actions returns actions: Pass
+
+Checking if get_legal_actions returns actions and validated against get_legal_actions: Pass
+
+Checking shuffle in get_legal_actions_policy_MCTS: Pass
+
+Checking get_legal_actions_policy_MCTS: Pass
+
+Checking if get_input_state and get_input_state_MCTS return the same array: Pass
+
+Checking if do_action exists: Pass
+
+Checking if do_action_MCTS exists and returns the same board as do_action: Pass
+
+Average time per check_win call: 7.533e-06 seconds averaged over 1 game of 125 moves. Winner is: -1
+Average time per check_win_MCTS call: 1.978e-07 seconds averaged over 1 game of 125 moves. Winner is: -1
+
+check_win_MCTS is much faster than check_win, perhaps use check_win_MCTS as the implementation for check_win?
+
+[92mCheck if the final board is correct (win or draw), since there is no way for this program to know that![00m
+Final action is [7 6], and the winner should be: -1
+[[-1  0 -1  0  1  1 -1 -1  0  1 -1 -1  1  1  1]
+ [ 0  0 -1  0  0  0  0  0  1  1 -1 -1  0  0  1]
+ [ 0 -1  1  0  1  0  1 -1  1  0  0  1  1  0  0]
+ [ 0  1 -1 -1  0  0  0 -1  0  1  1  1 -1 -1  1]
+ [ 0  1  0  1  0  1  1 -1  1 -1  0  0  1  1  0]
+ [-1 -1  0  0  0  1 -1 -1  1  1  0  1  0 -1  0]
+ [ 0  0 -1  0  0  0  0 -1  1  0 -1 -1  0  0  0]
+ [-1 -1 -1  1  1  0  1  1  0 -1 -1  0 -1 -1  0]
+ [ 0  0 -1  0  0 -1  0  0 -1 -1 -1  0 -1 -1 -1]
+ [ 0 -1  0  1  1  0  1  1  0  0  1  0  0 -1  1]
+ [-1  1  0  0 -1  1 -1  1 -1  0 -1  0  1  0  0]
+ [-1  0  1  0  0  0  0 -1  1  0  0  1 -1 -1  0]
+ [ 0  1 -1 -1  0  1  0  1  1  0 -1  1  0  1  1]
+ [ 0  0  0  0  0 -1  0  0 -1  1  1  0 -1  0 -1]
+ [ 0  0  0 -1  1  0 -1  1  0  0  0  0  1 -1  1]]
+Checking check_win: Pass
+
+Checking if action history can be converted into a homogenous array: Pass
+
+Checking compute_policy_improvement: Pass
+
+Augment sample duplicates each game by 8 times!
+Checking augment sample: Pass
+
+Checking compute_aux_targets: Pass (3 heads over a 103 move game)
+
+opponent_policy_perm is None: the opponent's reply is assumed to share the mover's frame
+Checking opponent_policy_perm: Pass
+
+Checking states fit nn_input_dtype (uint8, seen [0, 1]): Pass
+
+Checking if everything works with MCTS: Pass
+
+All major and minor tests passed
+
+Creating necessary files and models!
+Traceback (most recent call last):
+  File "/mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/pipeline.py", line 538, in <module>
+    Run(game_class, build_model, configs, run_dir)
+  File "/mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/pipeline.py", line 428, in Run
+    Make_Generation_Folder(run_dir, 0)
+  File "/mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/pipeline.py", line 194, in Make_Generation_Folder
+    os.makedirs(gen_path(run_dir, generation), exist_ok=False)
+  File "<frozen os>", line 225, in makedirs
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/Gomoku/Grok_Zero_Train/0'
+=== gomoku new tech exited with 1 at Fri Nov  6 19:55:14 EST 2026 ===

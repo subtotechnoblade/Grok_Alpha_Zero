@@ -1,0 +1,6 @@
+{"name": "base_5x128", "batch": 192, "input_bytes": 870912, "numpy_io": 37995, "on_device": 51461, "ms_numpy_io": 5.053, "ms_on_device": 3.731, "ms_h2d_input": 0.966}
+{"name": "base_5x128", "batch": 64, "input_bytes": 290304, "numpy_io": 26727, "on_device": 34828, "ms_numpy_io": 2.395, "ms_on_device": 1.838, "ms_h2d_input": 0.411}
+{"name": "base_5x128_fp16in", "batch": 192, "input_bytes": 435456, "numpy_io": 41256, "on_device": 51519, "ms_numpy_io": 4.654, "ms_on_device": 3.727, "ms_h2d_input": 0.482}
+{"name": "base_5x128_fp16in", "batch": 64, "input_bytes": 145152, "numpy_io": 28351, "on_device": 35908, "ms_numpy_io": 2.257, "ms_on_device": 1.782, "ms_h2d_input": 0.246}
+{"name": "base_5x128_u8in", "batch": 192, "input_bytes": 217728, "numpy_io": 43864, "on_device": 52222, "ms_numpy_io": 4.377, "ms_on_device": 3.677, "ms_h2d_input": 0.326}
+{"name": "base_5x128_u8in", "batch": 64, "input_bytes": 72576, "numpy_io": 29059, "on_device": 35669, "ms_numpy_io": 2.202, "ms_on_device": 1.794, "ms_h2d_input": 0.169}

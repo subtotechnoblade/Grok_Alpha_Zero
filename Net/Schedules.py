@@ -15,9 +15,10 @@ class WarmupCosine(tf.keras.optimizers.schedules.LearningRateSchedule):
         self.floor_frac = float(floor_frac)
         self.name = name
         self.warmup_steps = max(int(self.total_steps * self.warmup_frac), 1)
+        self.start_step = 0
 
     def __call__(self, step):
-        step = tf.cast(step, tf.float32)
+        step = tf.cast(step, tf.float32) - float(self.start_step)
         warm = self.peak_lr * (step + 1.0) / self.warmup_steps
         prog = tf.clip_by_value(
             (step - self.warmup_steps) / max(self.total_steps - self.warmup_steps, 1),

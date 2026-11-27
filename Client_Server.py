@@ -38,24 +38,30 @@ def session_input_dtypes(sess):
     return {i.name: ORT_DTYPES.get(i.type, np.float32) for i in sess.get_inputs()}
 
 
-def make_engine(file_path, providers, max_batch, buckets=None, batch_axis=0):
+def make_engine(file_path, providers, max_batch, buckets=None, batch_axis=0, bucket_step=4, cpu_threads=0):
     """Pick the session strategy the execution provider needs.
 
     This is the ONLY place that branches on the provider, and both engines are drop in
     replacements for rt.InferenceSession, so Server never learns which one it got.
     """
     if _needs_fixed_shapes(providers):
-        return BucketedEngine(file_path, providers, max_batch, buckets, batch_axis)
-    return DynamicEngine(file_path, providers)
+        return BucketedEngine(file_path, providers, max_batch, buckets, batch_axis, bucket_step)
+    return DynamicEngine(file_path, providers, cpu_threads)
 
 
 class DynamicEngine:
     """One session, any batch size. Correct for CPU, CUDA and TensorRT."""
 
-    def __init__(self, file_path, providers):
+    def __init__(self, file_path, providers, cpu_threads=0):
+        if any("OpenVINO" in (p[0] if isinstance(p, tuple) else p) for p in providers):
+            import openvino  # noqa: F401  puts the OpenVINO dlls on the path before onnxruntime loads its provider
         import onnxruntime as rt
         preload_gpu_dlls()
-        self.sess = rt.InferenceSession(file_path, providers=providers)
+        options = rt.SessionOptions()
+        if cpu_threads:
+            options.intra_op_num_threads = cpu_threads
+            options.inter_op_num_threads = 1
+        self.sess = rt.InferenceSession(file_path, sess_options=options, providers=providers)
         self.buckets = None
 
     def bucket_for(self, batch):
@@ -87,14 +93,14 @@ class BucketedEngine:
     rt.InferenceSession: hand it any batch size and get back exactly that batch size.
     """
 
-    def __init__(self, file_path, providers, max_batch, buckets=None, batch_axis=0):
+    def __init__(self, file_path, providers, max_batch, buckets=None, batch_axis=0, bucket_step=4):
         import onnxruntime as rt
         preload_gpu_dlls()
 
         # Which axis holds the batch, in the layout run() is handed. 0 for every model
         # here; pass it explicitly if a model ever puts the batch elsewhere.
         self.batch_axis = batch_axis
-        self.buckets = sorted(set(buckets or self._default_buckets(max_batch)))
+        self.buckets = sorted(set(buckets or self._default_buckets(max_batch, bucket_step)))
         self.max_batch = self.buckets[-1]
 
         # The free dimension's name is needed for the override and cannot be hardcoded:
@@ -121,14 +127,17 @@ class BucketedEngine:
                                                    providers=providers)
 
     @staticmethod
-    def _default_buckets(max_batch):
+    def _default_buckets(max_batch, step=4):
         # Every size while the pool is cheap, multiples of 4 beyond that. Padding is
         # nearly free for a small dispatch bound model (connect4 latency is flat from
         # batch 1 to 32) but costs real compute once the gpu saturates (gomoku scales
         # linearly with batch), so buckets stay tight rather than powers of two.
-        if max_batch <= 16:
-            return range(1, max_batch + 1)
-        return [1, 2, 3] + list(range(4, max_batch + 1, 4)) + [max_batch]
+        if step <= 4:
+            if max_batch <= 16:
+                return range(1, max_batch + 1)
+            return [1, 2, 3] + list(range(4, max_batch + 1, 4)) + [max_batch]
+        small = [b for b in (1, 2, 4, 8, 16, 32, 64) if b < step and b < max_batch]
+        return small + list(range(step, max_batch + 1, step)) + [max_batch]
 
     def bucket_for(self, batch):
         for bucket in self.buckets:
@@ -583,10 +592,12 @@ class Batch_Server:
                 self.request_ready.wait(0.05)
 
 
-def start_batch_server(spec, slots, providers, file_path, request_ready=None, response_events=None):
+def start_batch_server(spec, slots, providers, file_path, request_ready=None, response_events=None, bucket_step=4,
+                       cpu_threads=0):
     import signal
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # the parent terminates the server once workers have stopped
-    engine = make_engine(file_path, providers, spec.max_rows * len(slots))
+    engine = make_engine(file_path, providers, spec.max_rows * len(slots), bucket_step=bucket_step,
+                         cpu_threads=cpu_threads)
     Batch_Server(spec, slots, engine, request_ready, response_events,
                  model_dtypes=engine.input_dtypes()).serve_forever()
 

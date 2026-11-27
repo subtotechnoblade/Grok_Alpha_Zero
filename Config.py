@@ -242,6 +242,16 @@ class TrainConfig(ConfigBase):
     dml_device_id = Param(None, help=(
         "Pin the DirectML adapter on multi-GPU machines (None = default). "
         "On this machine: 0 = 760M igpu, 1 = RTX 2060."))
+    dml_bucket_step = Param(4, help=(
+        "DirectML pins one session per batch size: every size up to 16, then one per this many rows "
+        "(4 keeps that; above 4, only powers of two below the step). Each session holds its own copy of the "
+        "model, so a larger step saves GPU memory at the cost of more padding per call."), check=_positive)
+    cpu_inference_threads = Param(0, help=(
+        "Threads the CPU inference server may use (0 = onnxruntime's default, every core). Capping it leaves "
+        "the rest of the CPU to the self play workers."), check=_non_negative)
+    use_openvino = Param(False, help=(
+        "CPU inference through onnxruntime-openvino when it is installed. On the lab i7-12700s int8 ran ~1.9x the "
+        "default CPU path at 8 threads."))
 
     # ---- search ----
     MCTS_iteration_limit = Param(250, help=(
@@ -383,6 +393,22 @@ class TrainConfig(ConfigBase):
                              check=_positive)
     test_batch_size = Param(None, help="None = use train_batch_size.")
 
+    # ---- fresh retrains ----
+    regrow_network = Param(False, help=(
+        "At each generation in network_schedule, build a fresh network with that many blocks and train it from "
+        "scratch on the whole history instead of fine-tuning the previous one."))
+    network_schedule = Param((), help=(
+        "[(blocks, generation), ...]. The entry with the latest generation <= g sets generation g's block count "
+        "(build_config num_resnet_layers before the first). Reaching an entry's generation retrains from scratch."))
+    retrain_budget = Param(3.5, help=(
+        "Generations' worth of games a fresh retrain loads. The newest generation gets the most, falling linearly "
+        "to retrain_floor at generation 1, scaled so the fractions sum to this."), check=_positive)
+    retrain_floor = Param(0.1, help="Fraction of generation 1's games a fresh retrain uses.", check=_fraction)
+    retrain_epochs = Param(20, help="Epochs for a fresh retrain. Soft head freezing is off for it.", check=_positive)
+    retrain_lr = Param(None, help="Peak lr for a fresh retrain. None = the lr schedule at generation 0.")
+    retrain_warmup_frac = Param(0.05, help="lr warmup fraction for a fresh retrain.", check=_fraction)
+    retrain_floor_frac = Param(0.1, help="A fresh retrain's cosine ends at retrain lr times this.", check=_fraction)
+
     @property
     def use_gumbel(self):
         """Derived from the class, not stored - there is no flag to forget."""
@@ -405,6 +431,15 @@ class TrainConfig(ConfigBase):
             raise ValueError("cheap_sims must be below MCTS_iteration_limit when full_search_prob < 1")
         if self.moves_left_utility and not self.moves_left_head:
             raise ValueError("moves_left_utility needs moves_left_head")
+        if self.regrow_network:
+            if not self.network_schedule:
+                raise ValueError("regrow_network needs a network_schedule")
+            gens = [g for _, g in self.network_schedule]
+            if any(not (isinstance(b, int) and b > 0 and isinstance(g, int) and g >= 1)
+                   for b, g in self.network_schedule):
+                raise ValueError("network_schedule entries must be (blocks > 0, generation >= 1) integers")
+            if gens != sorted(set(gens)):
+                raise ValueError("network_schedule generations must be strictly increasing")
 
 
 class AlphaZeroConfig(TrainConfig):

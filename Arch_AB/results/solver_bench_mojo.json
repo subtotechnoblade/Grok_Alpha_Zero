@@ -1,0 +1,46 @@
+{
+ "tt_bits": 20,
+ "max_depth": 60,
+ "node_budget": 300000,
+ "report": {
+  "0_walls": {
+   "positions": 40,
+   "proven": 1.0,
+   "cpp_mismatches": 0,
+   "mojo_mismatches": 0,
+   "total_nodes": 119909,
+   "numba_ms_per_solve": 1.884,
+   "numba_mnodes_per_s": 1.591,
+   "cpp_ms_per_solve": 1.189,
+   "cpp_mnodes_per_s": 2.522,
+   "mojo_ms_per_solve": 1.992,
+   "mojo_mnodes_per_s": 1.505
+  },
+  "1_walls": {
+   "positions": 40,
+   "proven": 0.625,
+   "cpp_mismatches": 0,
+   "mojo_mismatches": 0,
+   "total_nodes": 9542604,
+   "numba_ms_per_solve": 162.363,
+   "numba_mnodes_per_s": 1.469,
+   "cpp_ms_per_solve": 97.871,
+   "cpp_mnodes_per_s": 2.438,
+   "mojo_ms_per_solve": 142.019,
+   "mojo_mnodes_per_s": 1.68
+  },
+  "2_walls": {
+   "positions": 40,
+   "proven": 0.0,
+   "cpp_mismatches": 0,
+   "mojo_mismatches": 0,
+   "total_nodes": 12000040,
+   "numba_ms_per_solve": 1753.866,
+   "numba_mnodes_per_s": 0.171,
+   "cpp_ms_per_solve": 1229.211,
+   "cpp_mnodes_per_s": 0.244,
+   "mojo_ms_per_solve": 1777.808,
+   "mojo_mnodes_per_s": 0.169
+  }
+ }
+}

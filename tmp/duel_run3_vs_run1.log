@@ -1,0 +1,162 @@
+=== waiting for Quoridor/Grok_Zero_Train/5/model.onnx and gen 5 self play, Thu Nov  5 22:41:35 EST 2026 ===
+=== run 3 stopped, Thu Nov  5 22:55:10 EST 2026 ===
+=== run 3 gen 5 vs run 1 gen 5, Thu Nov  5 22:55:10 EST 2026 ===
+Process SpawnProcess-5:
+Traceback (most recent call last):
+  File "/home/dev/miniconda3/envs/WSL_tensorflow_general/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/dev/miniconda3/envs/WSL_tensorflow_general/lib/python3.11/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/Arch_AB/net_duel.py", line 63, in worker
+    sessions = {"a": load(args.a, args.k), "b": load(args.b, args.k)}
+                                                ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/Arch_AB/net_duel.py", line 50, in load
+    planes = onnx.load(str(path)).graph.input[0].type.tensor_type.shape.dim[-1].dim_value
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/miniconda3/envs/WSL_tensorflow_general/lib/python3.11/site-packages/onnx/__init__.py", line 212, in load_model
+    model = _get_serializer(format, f).deserialize_proto(_load_bytes(f), ModelProto())
+                                                         ^^^^^^^^^^^^^^
+  File "/home/dev/miniconda3/envs/WSL_tensorflow_general/lib/python3.11/site-packages/onnx/__init__.py", line 150, in _load_bytes
+    content = readable.read()
+              ^^^^^^^^^^^^^^^
+OSError: [Errno 12] Cannot allocate memory
+Process SpawnProcess-1:
+Traceback (most recent call last):
+  File "/home/dev/miniconda3/envs/WSL_tensorflow_general/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/dev/miniconda3/envs/WSL_tensorflow_general/lib/python3.11/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/Arch_AB/net_duel.py", line 63, in worker
+    sessions = {"a": load(args.a, args.k), "b": load(args.b, args.k)}
+                                                ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/Arch_AB/net_duel.py", line 55, in load
+    sess = rt.InferenceSession(str(path), providers=providers(cache, k, f"9x9x{planes}"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/miniconda3/envs/WSL_tensorflow_general/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py", line 465, in __init__
+    self._create_inference_session(providers, provider_options, disabled_optimizers)
+  File "/home/dev/miniconda3/envs/WSL_tensorflow_general/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py", line 526, in _create_inference_session
+    sess = C.InferenceSession(session_options, self._model_path, True, self._read_config_from_model)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+onnxruntime.capi.onnxruntime_pybind11_state.InvalidProtobuf: [ONNXRuntimeError] : 7 : INVALID_PROTOBUF : Load model from /mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/tmp/quoridor_9x9_archive_gen0-12_noaux/Grok_Zero_Train/5/model.onnx failed:Protobuf parsing failed.
+=== waiting for Quoridor/Grok_Zero_Train/5/model.onnx and gen 5 self play, Thu Nov  5 23:02:01 EST 2026 ===
+=== run 3 stopped, Thu Nov  5 23:02:31 EST 2026 ===
+=== run 3 gen 5 vs run 1 gen 5, Thu Nov  5 23:02:31 EST 2026 ===
+{"game": 2, "a_player": -1, "moves": 39, "a_score": 1.0}
+{"game": 1, "a_player": 1, "moves": 54, "a_score": 1.0}
+{"game": 3, "a_player": 1, "moves": 60, "a_score": 1.0}
+{"game": 5, "a_player": 1, "moves": 46, "a_score": 1.0}
+{"game": 6, "a_player": -1, "moves": 47, "a_score": 1.0}
+{"game": 7, "a_player": 1, "moves": 30, "a_score": 1.0}
+{"game": 8, "a_player": -1, "moves": 45, "a_score": 1.0}
+{"game": 9, "a_player": 1, "moves": 50, "a_score": 1.0}
+{"game": 10, "a_player": -1, "moves": 41, "a_score": 1.0}
+{"game": 11, "a_player": 1, "moves": 36, "a_score": 1.0}
+{"game": 12, "a_player": -1, "moves": 43, "a_score": 1.0}
+{"game": 13, "a_player": 1, "moves": 34, "a_score": 1.0}
+{"game": 0, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 15, "a_player": 1, "moves": 28, "a_score": 1.0}
+{"game": 4, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 16, "a_player": -1, "moves": 53, "a_score": 1.0}
+{"game": 18, "a_player": -1, "moves": 37, "a_score": 1.0}
+{"game": 19, "a_player": 1, "moves": 38, "a_score": 1.0}
+{"game": 21, "a_player": 1, "moves": 46, "a_score": 1.0}
+{"game": 22, "a_player": -1, "moves": 55, "a_score": 1.0}
+{"game": 14, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 17, "a_player": 1, "moves": 200, "a_score": 0.5}
+{"game": 25, "a_player": 1, "moves": 60, "a_score": 1.0}
+{"game": 20, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 26, "a_player": -1, "moves": 61, "a_score": 1.0}
+{"game": 27, "a_player": 1, "moves": 52, "a_score": 1.0}
+{"game": 23, "a_player": 1, "moves": 200, "a_score": 0.5}
+{"game": 29, "a_player": 1, "moves": 54, "a_score": 1.0}
+=== run 3 gen 5 vs run 1 gen 12, Thu Nov  5 23:06:41 EST 2026 ===
+{"game": 3, "a_player": 1, "moves": 75, "a_score": 0.0}
+{"game": 1, "a_player": 1, "moves": 83, "a_score": 0.0}
+{"game": 0, "a_player": -1, "moves": 99, "a_score": 1.0}
+{"game": 4, "a_player": -1, "moves": 84, "a_score": 0.0}
+{"game": 6, "a_player": -1, "moves": 68, "a_score": 0.0}
+{"game": 8, "a_player": -1, "moves": 30, "a_score": 0.0}
+{"game": 2, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 7, "a_player": 1, "moves": 79, "a_score": 0.0}
+{"game": 10, "a_player": -1, "moves": 24, "a_score": 0.0}
+{"game": 9, "a_player": 1, "moves": 90, "a_score": 1.0}
+{"game": 5, "a_player": 1, "moves": 200, "a_score": 0.5}
+{"game": 11, "a_player": 1, "moves": 86, "a_score": 1.0}
+{"game": 15, "a_player": 1, "moves": 21, "a_score": 0.0}
+{"game": 12, "a_player": -1, "moves": 104, "a_score": 0.0}
+{"game": 13, "a_player": 1, "moves": 84, "a_score": 1.0}
+{"game": 14, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 16, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 18, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 17, "a_player": 1, "moves": 200, "a_score": 0.5}
+{"game": 19, "a_player": 1, "moves": 79, "a_score": 0.0}
+{"game": 20, "a_player": -1, "moves": 93, "a_score": 1.0}
+{"game": 22, "a_player": -1, "moves": 72, "a_score": 0.0}
+{"game": 21, "a_player": 1, "moves": 84, "a_score": 1.0}
+{"game": 25, "a_player": 1, "moves": 79, "a_score": 0.0}
+{"game": 24, "a_player": -1, "moves": 91, "a_score": 1.0}
+{"game": 23, "a_player": 1, "moves": 200, "a_score": 0.5}
+{"game": 26, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 27, "a_player": 1, "moves": 200, "a_score": 0.5}
+{"game": 28, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 31, "a_player": 1, "moves": 84, "a_score": 1.0}
+{"game": 32, "a_player": -1, "moves": 30, "a_score": 0.0}
+{"game": 29, "a_player": 1, "moves": 200, "a_score": 0.5}
+{"game": 34, "a_player": -1, "moves": 83, "a_score": 1.0}
+{"game": 30, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 36, "a_player": -1, "moves": 70, "a_score": 0.0}
+=== run 3 gen 4 vs run 2 gen 4, Thu Nov  5 23:16:59 EST 2026 ===
+{"game": 2, "a_player": -1, "moves": 55, "a_score": 1.0}
+{"game": 1, "a_player": 1, "moves": 64, "a_score": 1.0}
+{"game": 3, "a_player": 1, "moves": 68, "a_score": 1.0}
+{"game": 0, "a_player": -1, "moves": 71, "a_score": 1.0}
+{"game": 4, "a_player": -1, "moves": 59, "a_score": 1.0}
+{"game": 7, "a_player": 1, "moves": 54, "a_score": 1.0}
+{"game": 6, "a_player": -1, "moves": 59, "a_score": 1.0}
+{"game": 5, "a_player": 1, "moves": 62, "a_score": 1.0}
+{"game": 8, "a_player": -1, "moves": 55, "a_score": 1.0}
+{"game": 11, "a_player": 1, "moves": 48, "a_score": 1.0}
+{"game": 10, "a_player": -1, "moves": 51, "a_score": 1.0}
+{"game": 9, "a_player": 1, "moves": 56, "a_score": 1.0}
+{"game": 12, "a_player": -1, "moves": 67, "a_score": 1.0}
+{"game": 15, "a_player": 1, "moves": 60, "a_score": 1.0}
+{"game": 13, "a_player": 1, "moves": 68, "a_score": 1.0}
+{"game": 14, "a_player": -1, "moves": 67, "a_score": 1.0}
+{"game": 16, "a_player": -1, "moves": 63, "a_score": 1.0}
+{"game": 17, "a_player": 1, "moves": 60, "a_score": 1.0}
+{"game": 19, "a_player": 1, "moves": 60, "a_score": 1.0}
+{"game": 18, "a_player": -1, "moves": 67, "a_score": 1.0}
+{"game": 20, "a_player": -1, "moves": 63, "a_score": 1.0}
+{"game": 21, "a_player": 1, "moves": 52, "a_score": 1.0}
+{"game": 23, "a_player": 1, "moves": 50, "a_score": 1.0}
+{"game": 22, "a_player": -1, "moves": 63, "a_score": 1.0}
+{"game": 24, "a_player": -1, "moves": 63, "a_score": 1.0}
+{"game": 25, "a_player": 1, "moves": 56, "a_score": 1.0}
+{"game": 27, "a_player": 1, "moves": 56, "a_score": 1.0}
+{"game": 28, "a_player": -1, "moves": 57, "a_score": 1.0}
+{"game": 29, "a_player": 1, "moves": 58, "a_score": 1.0}
+{"game": 30, "a_player": -1, "moves": 63, "a_score": 1.0}
+{"game": 32, "a_player": -1, "moves": 47, "a_score": 1.0}
+{"game": 31, "a_player": 1, "moves": 60, "a_score": 1.0}
+{"game": 33, "a_player": 1, "moves": 50, "a_score": 1.0}
+{"game": 34, "a_player": -1, "moves": 59, "a_score": 1.0}
+{"game": 35, "a_player": 1, "moves": 60, "a_score": 1.0}
+{"game": 36, "a_player": -1, "moves": 63, "a_score": 1.0}
+{"game": 26, "a_player": -1, "moves": 200, "a_score": 0.5}
+{"game": 37, "a_player": 1, "moves": 60, "a_score": 1.0}
+{"game": 38, "a_player": -1, "moves": 67, "a_score": 1.0}
+{"game": 40, "a_player": -1, "moves": 55, "a_score": 1.0}
+{"game": 39, "a_player": 1, "moves": 60, "a_score": 1.0}
+{"game": 41, "a_player": 1, "moves": 52, "a_score": 1.0}
+{"game": 42, "a_player": -1, "moves": 59, "a_score": 1.0}
+{"game": 43, "a_player": 1, "moves": 56, "a_score": 1.0}
+{"game": 44, "a_player": -1, "moves": 59, "a_score": 1.0}
+{"game": 46, "a_player": -1, "moves": 51, "a_score": 1.0}
+{"game": 48, "a_player": -1, "moves": 59, "a_score": 1.0}
+{"game": 47, "a_player": 1, "moves": 72, "a_score": 1.0}
+{"game": 49, "a_player": 1, "moves": 50, "a_score": 1.0}
+{"game": 50, "a_player": -1, "moves": 51, "a_score": 1.0}
+{"game": 51, "a_player": 1, "moves": 54, "a_score": 1.0}
+{"game": 52, "a_player": -1, "moves": 59, "a_score": 1.0}
+{"game": 53, "a_player": 1, "moves": 48, "a_score": 1.0}
+{"game": 54, "a_player": -1, "moves": 63, "a_score": 1.0}

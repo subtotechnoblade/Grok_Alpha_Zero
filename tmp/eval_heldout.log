@@ -1,0 +1,70 @@
+=== v0_gen16_val_gens12_15 ===
+  gen 15: train datasets  5944, test datasets   648, cumulative train   230376, test   24400
+  gen 14: train datasets  2456, test datasets   416, cumulative train   338192, test   44368
+  gen 13: train datasets     0, test datasets   320, cumulative train   338192, test   64576
+  gen 12: train datasets     0, test datasets   208, cumulative train   338192, test   73128
+  gen 11: train datasets     0, test datasets     0, cumulative train   338192, test   73128
+  gen 10: train datasets     0, test datasets     0, cumulative train   338192, test   73128
+  raw train 338192, raw test 73128; hashing 217046 unique train states
+  dedup test 73128 -> 60366
+  drop seen 10254, kept groups 50112
+  split ready in 34.2s
+saving cache /tmp/grok_eval_cache/v0_gen16_val_gens12_15.npz
+  evaluating v0 gen16 model
+    v0gen16 2048/50112 (193/s, eta 249s)
+    v0gen16 22528/50112 (196/s, eta 141s)
+    v0gen16 43008/50112 (172/s, eta 41s)
+{
+  "n_groups": 50112,
+  "n_weighted_positions": 50111.99932003021,
+  "policy_ce": 2.171122836330566,
+  "policy_top1": 0.5423163886727308,
+  "policy_target_entropy": 1.6064653396190351,
+  "value_mse": 0.22137661439806755,
+  "value_mae": 0.27035220697732393,
+  "sign_accuracy": 0.7982223608507515,
+  "sign_accuracy_abs_target_gt_0.05": 0.8511116600874059,
+  "predicted_value_mean": 0.024495416906460715,
+  "target_value_mean": 0.021972433271164892,
+  "zero_prob_target_actions": 0
+}
+  evaluating current gen11 model
+    current11 2048/50112 (89/s, eta 537s)
+    current11 22528/50112 (104/s, eta 266s)
+    current11 43008/50112 (106/s, eta 67s)
+{
+  "n_groups": 50112,
+  "n_weighted_positions": 50111.99932003021,
+  "policy_ce": 2.392880269415439,
+  "policy_top1": 0.4838609075740917,
+  "policy_target_entropy": 1.6064653396190351,
+  "value_mse": 0.2716557906872475,
+  "value_mae": 0.3631968810688131,
+  "sign_accuracy": 0.7674060500903321,
+  "sign_accuracy_abs_target_gt_0.05": 0.8117341895555049,
+  "predicted_value_mean": 0.03818286812777137,
+  "target_value_mean": 0.021972433271164892,
+  "zero_prob_target_actions": 0
+}
+=== current_gen11_retrain_val_gens1_10 ===
+  gen 10: train datasets  5152, test datasets   608, cumulative train   298768, test   34744
+  gen  9: train datasets  5768, test datasets   560, cumulative train   588648, test   64088
+  gen  8: train datasets  5056, test datasets   552, cumulative train   857160, test   95592
+  gen  7: train datasets  4504, test datasets   480, cumulative train  1112032, test  122048
+  gen  6: train datasets  4656, test datasets   448, cumulative train  1335816, test  145608
+  gen  5: train datasets  4368, test datasets   624, cumulative train  1539608, test  171696
+  gen  4: train datasets  3600, test datasets   296, cumulative train  1710648, test  187136
+  gen  3: train datasets  3680, test datasets   408, cumulative train  1864496, test  205720
+  gen  2: train datasets  2840, test datasets   224, cumulative train  2008640, test  220232
+  gen  1: train datasets  3656, test datasets   384, cumulative train  2099272, test  229480
+  raw train 2099272, raw test 229480; hashing 1628334 unique train states
+  dedup test 229480 -> 195930
+  drop seen 30066, kept groups 165864
+  split ready in 46.6s
+saving cache /tmp/grok_eval_cache/current_gen11_retrain_val_gens1_10.npz
+  evaluating current gen11 model
+    current11 2048/165864 (105/s, eta 1567s)
+    current11 22528/165864 (112/s, eta 1277s)
+    current11 43008/165864 (116/s, eta 1056s)
+    current11 63488/165864 (118/s, eta 868s)
+    current11 83968/165864 (119/s, eta 689s)

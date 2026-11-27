@@ -1,0 +1,4 @@
+{"processes": 1, "batch": 64, "rows_per_s": 26095, "ms_per_call": 2.45}
+{"processes": 2, "batch": 64, "rows_per_s": 26009, "ms_per_call": 4.92}
+{"processes": 3, "batch": 64, "rows_per_s": 26509, "ms_per_call": 7.24}
+{"processes": 4, "batch": 64, "rows_per_s": 26311, "ms_per_call": 9.73}

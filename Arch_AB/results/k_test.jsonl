@@ -1,0 +1,10 @@
+{"k": 8, "positions": 5374, "games": 96, "seconds": 187.7, "positions_per_s": 28.6, "avg_moves": 56.0, "draws": 0}
+{"k": 16, "positions": 5290, "games": 93, "seconds": 145.5, "positions_per_s": 36.4, "avg_moves": 56.9, "draws": 0}
+{"k": 32, "positions": 5496, "games": 96, "seconds": 140.7, "positions_per_s": 39.1, "avg_moves": 57.2, "draws": 1}
+{"k": 16, "positions": 16113, "games": 342, "seconds": 334.6, "positions_per_s": 48.2, "avg_moves": 47.1, "draws": 0, "gpu_util": 42.5}
+{"k": 32, "positions": 16109, "games": 343, "seconds": 327.2, "positions_per_s": 49.2, "avg_moves": 47.0, "draws": 0, "gpu_util": 39.2}
+{"k": 16, "workers": 12, "positions": 15544, "games": 329, "seconds": 335.7, "positions_per_s": 46.3, "avg_moves": 47.2, "draws": 0, "gpu_util": 49.2}
+{"k": 16, "workers": 18, "positions": 15843, "games": 335, "seconds": 313.3, "positions_per_s": 50.6, "avg_moves": 47.3, "draws": 0, "gpu_util": 45.3}
+{"k": 16, "workers": 24, "positions": 16082, "games": 341, "seconds": 288.1, "positions_per_s": 55.8, "avg_moves": 47.2, "draws": 0, "gpu_util": 52.4}
+{"k": 16, "workers": 32, "positions": 16492, "games": 350, "seconds": 272.6, "positions_per_s": 60.5, "avg_moves": 47.1, "draws": 0, "gpu_util": 50.4}
+{"k": 16, "workers": 40, "positions": 16929, "games": 360, "seconds": 289.1, "positions_per_s": 58.6, "avg_moves": 47.0, "draws": 0, "gpu_util": 51.0}

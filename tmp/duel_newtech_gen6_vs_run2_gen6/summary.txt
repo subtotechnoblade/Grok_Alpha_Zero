@@ -1,0 +1,6 @@
+new /home/dev/grok_runs/gomoku_newtech/Grok_Zero_Train gen 6 vs old /mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/tmp/gomoku_run2_archive_gen0-16_balanced/Grok_Zero_Train gen 6, 100 games, 2000 sims
+score 52.0 - 48.0  (52.0% for gen 6)
+balanced  new black  W 7  D 0  L 18
+balanced  new white  W 22  D 0  L 3
+free      new black  W 18  D 0  L 7
+free      new white  W 5  D 0  L 20

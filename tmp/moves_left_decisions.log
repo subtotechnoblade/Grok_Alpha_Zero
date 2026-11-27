@@ -1,0 +1,147 @@
+=== watcher start Sun Nov  8 09:22:20 EST 2026 ===
+waiting for gen 4 to finish training (Sun Nov  8 09:22:20 EST 2026)
+--- gen 4 trained, run paused Sun Nov  8 09:43:00 EST 2026
+self play /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train/3/Self_Play_Data.h5 (20565 positions)
+  all              n= 20565  MAE  16.7  bias  -0.3  corr 0.56
+  true left <= 10  n=  4790  MAE   9.5  bias  +8.5  corr 0.39
+  true left 11-30  n=  8343  MAE  12.5  bias +10.6  corr 0.37
+  true left > 30   n=  7432  MAE  26.0  bias -18.4  corr 0.34
+  decisive         n=  5695  MAE   7.8  bias  +1.1  corr 0.46  *
+  decisive <= 10   n=  3414  MAE   5.9  bias  +4.6  corr 0.42  *
+  decisive 11-30   n=  2026  MAE   5.9  bias  +1.3  corr 0.32  *
+  worst decisive |bias| 4.6, decisive corr 0.46
+held-out duel games (7383 positions)
+  all              n=  7383  MAE  14.6  bias  +7.6  corr 0.45
+  true left <= 10  n=  1830  MAE  14.0  bias +13.4  corr 0.46
+  true left 11-30  n=  3327  MAE  15.4  bias +14.5  corr 0.31
+  true left > 30   n=  2226  MAE  13.8  bias  -7.5  corr 0.01
+  decisive         n=  1687  MAE   9.1  bias  +3.7  corr 0.44  *
+  decisive <= 10   n=  1043  MAE   7.5  bias  +6.6  corr 0.49  *
+  decisive 11-30   n=   510  MAE   8.2  bias  +5.0  corr 0.27  *
+  worst decisive |bias| 6.6, decisive corr 0.44
+VERDICT FAIL decisive bias self 4.6 duel 6.6 (bar 8.0), decisive corr self 0.46 duel 0.44 (bar 0.6)
+DECISION gen 4: head not accurate enough, config unchanged (65:    moves_left_utility = False)
+run restarted Sun Nov  8 09:44:16 EST 2026
+waiting for gen 5 to finish training (Sun Nov  8 09:44:16 EST 2026)
+--- gen 5 trained, run paused Sun Nov  8 10:15:17 EST 2026
+self play /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train/4/Self_Play_Data.h5 (21740 positions)
+  all              n= 21740  MAE  20.4  bias  -3.5  corr 0.56
+  true left <= 10  n=  4310  MAE  10.9  bias +10.2  corr 0.42
+  true left 11-30  n=  7804  MAE  14.4  bias +13.1  corr 0.32
+  true left > 30   n=  9626  MAE  29.5  bias -23.1  corr 0.36
+  decisive         n=  4411  MAE   8.9  bias  +3.0  corr 0.46  *
+  decisive <= 10   n=  2825  MAE   6.8  bias  +5.9  corr 0.52  *
+  decisive 11-30   n=  1354  MAE   7.3  bias  +4.5  corr 0.25  *
+  worst decisive |bias| 5.9, decisive corr 0.46
+held-out duel games (7383 positions)
+  all              n=  7383  MAE  13.8  bias  +6.5  corr 0.45
+  true left <= 10  n=  1830  MAE  13.2  bias +12.6  corr 0.40
+  true left 11-30  n=  3327  MAE  14.2  bias +13.0  corr 0.31
+  true left > 30   n=  2226  MAE  13.6  bias  -8.2  corr 0.04
+  decisive         n=  2110  MAE   8.8  bias  +3.0  corr 0.44  *
+  decisive <= 10   n=  1202  MAE   7.7  bias  +6.7  corr 0.49  *
+  decisive 11-30   n=   735  MAE   6.8  bias  +3.5  corr 0.32  *
+  worst decisive |bias| 6.7, decisive corr 0.44
+VERDICT FAIL decisive bias self 5.9 duel 6.7 (bar 8.0), decisive corr self 0.46 duel 0.44 (bar 0.6)
+DECISION gen 5: head not accurate enough, config unchanged (65:    moves_left_utility = False)
+run restarted Sun Nov  8 10:16:33 EST 2026
+waiting for gen 6 to finish training (Sun Nov  8 10:16:33 EST 2026)
+--- gen 6 trained, run paused Sun Nov  8 10:47:53 EST 2026
+self play /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train/5/Self_Play_Data.h5 (19869 positions)
+  all              n= 19869  MAE  15.4  bias  -0.4  corr 0.57
+  true left <= 10  n=  4500  MAE   9.4  bias  +8.6  corr 0.46
+  true left 11-30  n=  8397  MAE  11.4  bias +10.1  corr 0.41
+  true left > 30   n=  6972  MAE  24.2  bias -19.0  corr 0.37
+  decisive         n=  5835  MAE   8.6  bias  +1.4  corr 0.44  *
+  decisive <= 10   n=  3204  MAE   6.1  bias  +5.1  corr 0.55  *
+  decisive 11-30   n=  2252  MAE   6.4  bias  +3.7  corr 0.34  *
+  worst decisive |bias| 5.1, decisive corr 0.44
+held-out duel games (7383 positions)
+  all              n=  7383  MAE  12.8  bias  +5.4  corr 0.53
+  true left <= 10  n=  1830  MAE  11.3  bias +10.6  corr 0.45
+  true left 11-30  n=  3327  MAE  13.0  bias +11.8  corr 0.38
+  true left > 30   n=  2226  MAE  13.5  bias  -8.4  corr 0.06
+  decisive         n=  2441  MAE   8.4  bias  +2.9  corr 0.53  *
+  decisive <= 10   n=  1286  MAE   6.9  bias  +5.9  corr 0.58  *
+  decisive 11-30   n=   926  MAE   7.3  bias  +4.4  corr 0.32  *
+  worst decisive |bias| 5.9, decisive corr 0.53
+VERDICT FAIL decisive bias self 5.1 duel 5.9 (bar 8.0), decisive corr self 0.44 duel 0.53 (bar 0.6)
+DECISION gen 6: head not accurate enough, config unchanged (65:    moves_left_utility = False)
+run restarted Sun Nov  8 10:49:09 EST 2026
+waiting for gen 7 to finish training (Sun Nov  8 10:49:09 EST 2026)
+--- gen 7 trained, run paused Sun Nov  8 11:21:00 EST 2026
+self play /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train/6/Self_Play_Data.h5 (20667 positions)
+  all              n= 20667  MAE  17.6  bias  -2.1  corr 0.60
+  true left <= 10  n=  4430  MAE  10.3  bias  +9.5  corr 0.47
+  true left 11-30  n=  8140  MAE  12.1  bias +10.9  corr 0.36
+  true left > 30   n=  8097  MAE  27.0  bias -21.5  corr 0.42
+  decisive         n=  5524  MAE  10.1  bias  +1.4  corr 0.48  *
+  decisive <= 10   n=  3045  MAE   6.9  bias  +5.9  corr 0.59  *
+  decisive 11-30   n=  2016  MAE   7.2  bias  +4.8  corr 0.26  *
+  worst decisive |bias| 5.9, decisive corr 0.48
+held-out duel games (7383 positions)
+  all              n=  7383  MAE  13.0  bias  +6.2  corr 0.52
+  true left <= 10  n=  1830  MAE  11.2  bias +10.6  corr 0.46
+  true left 11-30  n=  3327  MAE  13.6  bias +12.6  corr 0.33
+  true left > 30   n=  2226  MAE  13.5  bias  -7.1  corr 0.10
+  decisive         n=  2430  MAE   8.5  bias  +4.0  corr 0.47  *
+  decisive <= 10   n=  1313  MAE   7.2  bias  +6.3  corr 0.56  *
+  decisive 11-30   n=   935  MAE   7.8  bias  +5.6  corr 0.21  *
+  worst decisive |bias| 6.3, decisive corr 0.47
+VERDICT FAIL decisive bias self 5.9 duel 6.3 (bar 8.0), decisive corr self 0.48 duel 0.47 (bar 0.6)
+DECISION gen 7: head not accurate enough, config unchanged (65:    moves_left_utility = False)
+run restarted Sun Nov  8 11:22:15 EST 2026
+waiting for gen 8 to finish training (Sun Nov  8 11:22:15 EST 2026)
+--- gen 8 trained, run paused Sun Nov  8 11:54:10 EST 2026
+self play /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train/7/Self_Play_Data.h5 (20210 positions)
+  all              n= 20210  MAE  19.6  bias  -2.6  corr 0.56
+  true left <= 10  n=  3800  MAE  11.6  bias +10.9  corr 0.44
+  true left 11-30  n=  7272  MAE  14.0  bias +12.9  corr 0.33
+  true left > 30   n=  9138  MAE  27.3  bias -20.5  corr 0.38
+  decisive         n=  4202  MAE  11.5  bias  +0.5  corr 0.43  *
+  decisive <= 10   n=  2331  MAE   7.0  bias  +6.2  corr 0.55  *
+  decisive 11-30   n=  1467  MAE   7.6  bias  +5.2  corr 0.30  *
+  worst decisive |bias| 6.2, decisive corr 0.43
+held-out duel games (7383 positions)
+  all              n=  7383  MAE  13.2  bias  +6.3  corr 0.51
+  true left <= 10  n=  1830  MAE  11.0  bias +10.3  corr 0.43
+  true left 11-30  n=  3327  MAE  13.8  bias +12.6  corr 0.34
+  true left > 30   n=  2226  MAE  14.1  bias  -6.5  corr 0.10
+  decisive         n=  2567  MAE   8.5  bias  +3.8  corr 0.53  *
+  decisive <= 10   n=  1344  MAE   7.0  bias  +6.1  corr 0.55  *
+  decisive 11-30   n=   998  MAE   8.0  bias  +5.6  corr 0.30  *
+  worst decisive |bias| 6.1, decisive corr 0.53
+VERDICT FAIL decisive bias self 6.2 duel 6.1 (bar 8.0), decisive corr self 0.43 duel 0.53 (bar 0.6)
+DECISION gen 8: head not accurate enough, config unchanged (65:    moves_left_utility = False)
+run restarted Sun Nov  8 11:55:26 EST 2026
+waiting for gen 9 to finish training (Sun Nov  8 11:55:26 EST 2026)
+=== gen 9 duel script start Sun Nov  8 12:18:34 EST 2026, waiting for gen 9 to finish training ===
+--- gen 9 trained, run paused Sun Nov  8 12:27:59 EST 2026
+self play /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train/8/Self_Play_Data.h5 (22802 positions)
+  all              n= 22802  MAE  23.5  bias  -7.8  corr 0.52
+  true left <= 10  n=  3940  MAE  11.3  bias +10.5  corr 0.42
+  true left 11-30  n=  7592  MAE  14.2  bias +12.8  corr 0.29
+  true left > 30   n= 11270  MAE  34.0  bias -28.0  corr 0.31
+  decisive         n=  4545  MAE  11.9  bias  +0.2  corr 0.41  *
+  decisive <= 10   n=  2444  MAE   7.4  bias  +6.4  corr 0.53  *
+  decisive 11-30   n=  1613  MAE   7.9  bias  +5.0  corr 0.29  *
+  worst decisive |bias| 6.4, decisive corr 0.41
+held-out duel games (7383 positions)
+  all              n=  7383  MAE  13.6  bias  +6.8  corr 0.49
+  true left <= 10  n=  1830  MAE  11.0  bias +10.2  corr 0.45
+  true left 11-30  n=  3327  MAE  14.5  bias +13.3  corr 0.31
+  true left > 30   n=  2226  MAE  14.2  bias  -5.9  corr 0.05
+  decisive         n=  2641  MAE   8.6  bias  +4.2  corr 0.55  *
+  decisive <= 10   n=  1368  MAE   7.5  bias  +6.3  corr 0.52  *
+  decisive 11-30   n=  1021  MAE   8.1  bias  +5.9  corr 0.33  *
+  worst decisive |bias| 6.3, decisive corr 0.55
+VERDICT FAIL decisive bias self 6.4 duel 6.3 (bar 8.0), decisive corr self 0.41 duel 0.55 (bar 0.6)
+--- duel gen 9 bonus on (new) vs off (old) started Sun Nov  8 12:28:15 EST 2026
+new /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train gen 9 (c_puct 2.0, moves-left bonus (0.6, 0.004, 0.05)) vs old /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train gen 9 (c_puct 2.0, moves-left bonus None), 48 games, 1000 sims
+score 24.0 - 24.0  (50.0% for gen 9)
+balanced  new black  W 2  D 0  L 10
+balanced  new white  W 11  D 0  L 1
+free      new black  W 8  D 2  L 2
+free      new white  W 2  D 0  L 10
+DUEL DONE Sun Nov  8 12:40:14 EST 2026, config unchanged (65:    moves_left_utility = False)
+run restarted Sun Nov  8 12:41:14 EST 2026

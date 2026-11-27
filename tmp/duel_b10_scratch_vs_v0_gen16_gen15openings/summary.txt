@@ -1,0 +1,5 @@
+new /home/dev/grok_runs/capacity_test/duel_runs gen 10 (c_puct 2.0, moves-left bonus None) vs old /mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/tmp/gomoku_run2_archive_gen0-16_balanced/Grok_Zero_Train gen 16 (c_puct 2.0, moves-left bonus None), 50 games, 2000 sims, exploration (0, 0) margin 0.1, 50 distinct games in the log
+score 28.0 - 22.0  (56.0% for gen 10)
+random    new black  W 14  D 2  L 9
+random    new white  W 13  D 0  L 12
+pairs: new won both 6, split 14, old won both 3, other 2

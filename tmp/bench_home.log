@@ -1,0 +1,19 @@
+﻿Unpacking Python onto this PC, only needed once per PC...
+Copying code onto this PC...
+=== Grok Zero Gomoku benchmark on DESKTOP-GGS7724 ===
+=== DESKTOP-GGS7724 2026-11-11 11:04 | gen 16 model | onnxruntime 1.22.0 ===
+CPU AMD Ryzen 5 7640U w/ Radeon 760M Graphics       (6 cores, 12 threads), RAM 27.8 GB
+GPU AMD Radeon(TM) 760M
+CPU threads: default (all)
+
+provider precision same top value err     b1 ms   b1 pos/s     b8 ms   b8 pos/s    b32 ms  b32 pos/s   b128 ms b128 pos/s
+dml      fp32        100.0%    0.0000     10.57         95     15.18        527     31.62       1012     57.88       2212
+dml      fp16         99.2%    0.0027     16.14         62     19.56        409     33.89        944     65.10       1966
+dml      int8         84.2%    0.0578     31.76         31     58.35        137    157.14        204    579.95        221
+cpu      fp32        100.0%    0.0000      3.89        257     23.65        338     96.74        331    369.28        347
+cpu      fp16         99.8%    0.0003     16.22         62    101.23         79    395.04         81   1342.42         95
+cpu      int8         84.2%    0.0581      2.02        495     10.40        769     35.56        900    156.35        819
+
+saved C:\Users\TryHarder\OneDrive - Seneca\gomoku\bench\DESKTOP-GGS7724-20261111-110552.txt
+Benchmark finished, results are in the shared folder under bench\.
+Press any key to continue . . . 

@@ -190,6 +190,38 @@ def Validate_Configs(configs):
         raise ValueError("learning rate must be an int or float, if it is a schedule it must return an int or float")
 
 
+def network_blocks(configs, generation):
+    build_config, train_config, _ = configs
+    blocks = build_config["num_resnet_layers"]
+    if train_config.get("regrow_network", False):
+        for entry_blocks, entry_gen in train_config["network_schedule"]:
+            if entry_gen <= generation:
+                blocks = entry_blocks
+    return blocks
+
+
+def configs_for(configs, generation):
+    build_config, train_config, optimizer_config = configs
+    return {**build_config, "num_resnet_layers": network_blocks(configs, generation)}, train_config, optimizer_config
+
+
+def is_retrain(train_config, generation):
+    return bool(train_config.get("regrow_network", False)) and any(
+        g == generation for _, g in train_config["network_schedule"])
+
+
+def retrain_window(num_gens, budget, floor):
+    """(train_percent, train_decay) for a linear ramp over num_gens generations summing to budget."""
+    if num_gens <= budget:
+        return 1.0, 0.0
+    top = 2 * budget / num_gens - floor
+    if top <= floor:
+        return budget / num_gens, 0.0
+    if top > 1.0:
+        top, floor = 1.0, 2 * budget / num_gens - 1.0
+    return top, (top - floor) / (num_gens - 1)
+
+
 def Make_Generation_Folder(run_dir, generation):
     os.makedirs(Path(gen_path(run_dir, generation)).resolve(), exist_ok=False)
 
@@ -240,23 +272,43 @@ def Train_NN(game_class, build_model_fn, configs, generation, folder_path, save_
         tf.keras.mixed_precision.set_global_policy(policy)
 
     game = game_class()
+    retrain = is_retrain(train_config, generation + 1)
+    if not retrain and network_blocks(configs, generation + 1) != network_blocks(configs, generation):
+        raise ValueError(f"network_schedule changes the block count at gen {generation + 1} without a retrain")
+    configs = configs_for(configs, generation + 1)
     model = build_model_fn(game.get_input_state().shape, game.policy_shape, configs)
-    model.load_weights(f"{folder_path}/model.weights.h5")
 
-    try:
-        learning_rate = optimizer_config["kwargs"]["learning_rate"](generation)
-    except TypeError:
-        learning_rate = optimizer_config["kwargs"]["learning_rate"]
+    def lr_at(gen):
+        try:
+            return optimizer_config["kwargs"]["learning_rate"](gen)
+        except TypeError:
+            return optimizer_config["kwargs"]["learning_rate"]
+
+    window = dict(num_previous_generations=train_config["num_previous_generations"],
+                  train_percent=train_config["train_percent"], train_decay=train_config["train_decay"],
+                  test_percent=train_config["test_percent"], test_decay=train_config["test_decay"])
+    if retrain:
+        top, decay = retrain_window(generation, train_config["retrain_budget"], train_config["retrain_floor"])
+        test_percent = train_config["test_percent"]
+        window = dict(num_previous_generations=generation, train_percent=top, train_decay=decay,
+                      test_percent=test_percent, test_decay=test_percent * decay / top)
+        learning_rate = train_config.get("retrain_lr") or lr_at(0)
+        configs = (configs[0], train_config, {**optimizer_config, "train_epochs": train_config["retrain_epochs"],
+                                              "head_epochs": None,
+                                              "lr_warmup_frac": train_config["retrain_warmup_frac"],
+                                              "lr_floor_frac": train_config["retrain_floor_frac"]})
+        print(f"Fresh retrain for generation {generation + 1}: {configs[0]['num_resnet_layers']} blocks from scratch, "
+              f"gens 1-{generation} at {top:.3f} falling by {decay:.4f} per generation, "
+              f"{train_config['retrain_epochs']} epochs, lr = {learning_rate}")
+    else:
+        model.load_weights(f"{folder_path}/model.weights.h5")
+        learning_rate = lr_at(generation)
 
     print(f"Started training for generation: {generation} using lr = {learning_rate}!")
     train_dataloader, test_dataloader = Create_Dataset(str(Path(folder_path).parent),
-                                                       num_previous_generations=train_config["num_previous_generations"],
+                                                       **window,
                                                        train_batch_size=train_config["train_batch_size"],
                                                        test_batch_size=train_config["test_batch_size"],
-                                                       train_percent=train_config["train_percent"],
-                                                       train_decay=train_config["train_decay"],
-                                                       test_percent=train_config["test_percent"],
-                                                       test_decay=train_config["test_decay"],
                                                        dedup_average=train_config.get("dedup_average", False),
                                                        max_sample_weight=train_config.get("max_sample_weight"),
                                                        aux_heads=train_config.get("aux_heads", False),
@@ -269,10 +321,15 @@ def Train_NN(game_class, build_model_fn, configs, generation, folder_path, save_
                                                        if train_config.get("moves_left_head", False) else None,
                                                        cheap_policy_scale=train_config.get("cheap_policy_scale", 1.0),
                                                        cheap_target_weight=train_config.get("cheap_target_weight", 0.25))
+    carry = optimizer_config.get("carry_optimizer_state", False)
     model = train(train_dataloader, test_dataloader, model, learning_rate, configs,
-                  run_dir=Path(run_dir).as_posix())
+                  run_dir=Path(run_dir).as_posix(),
+                  optimizer_state_in=f"{folder_path}/optimizer_state.npz" if carry and not retrain else None,
+                  optimizer_state_out=f"{run_dir}/optimizer_state_tmp.npz" if carry else None)
     Make_Generation_Folder(run_dir, generation + 1)
     model.save_weights(f"{save_folder_path}/model.weights.h5")
+    if carry:
+        os.replace(f"{run_dir}/optimizer_state_tmp.npz", f"{save_folder_path}/optimizer_state.npz")
 
 
 def Create_onnx(game_class, build_model_fn, configs, folder_path):
@@ -369,14 +426,14 @@ def Initialize(game_class, build_model_fn, configs, run_dir):  # This must be ra
         print("Windows is still slower. Just far less infuriating than it looked.")
 
     print("Initializing the model\n")
-    p = mp.Process(target=_initialize_model, args=(game, build_model_fn, configs, gen0))
+    p = mp.Process(target=_initialize_model, args=(game, build_model_fn, configs_for(configs, 0), gen0))
     p.start()
     p.join()
     if p.exitcode != 0:
         raise RuntimeError("Main process stopped")
 
     p = mp.Process(target=Create_onnx,
-                   args=(game_class, build_model_fn, configs, gen0))
+                   args=(game_class, build_model_fn, configs_for(configs, 0), gen0))
     p.start()
     p.join()
     if p.exitcode != 0:
@@ -452,7 +509,7 @@ def Run(game_class, build_model_fn, configs, run_dir):
     current_path = gen_path(run_dir, current_generation)
 
     if "model.onnx" not in os.listdir(current_path):
-        p = mp.Process(target=Create_onnx, args=(game_class, build_model_fn, configs,
+        p = mp.Process(target=Create_onnx, args=(game_class, build_model_fn, configs_for(configs, current_generation),
                                                  current_path))
         p.start()
         p.join()
@@ -498,7 +555,7 @@ def Run(game_class, build_model_fn, configs, run_dir):
 
         p = mp.Process(target=Create_onnx,
                        args=(
-                           game_class, build_model_fn, configs, next_gen))
+                           game_class, build_model_fn, configs_for(configs, generation + 1), next_gen))
         p.start()
         p.join()
         if p.exitcode != 0:

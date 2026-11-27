@@ -1,0 +1,5 @@
+new /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train gen 10 (c_puct 2.0, moves-left bonus None) vs old /mnt/c/Users/TryHarder/Desktop/Pythoncode/Grok_Zero/tmp/gomoku_run2_archive_gen0-16_balanced/Grok_Zero_Train gen 16 (c_puct 2.0, moves-left bonus None), 50 games, 2000 sims, exploration (0, 0) margin 0.1, 50 distinct games in the log
+score 24.5 - 25.5  (49.0% for gen 10)
+random    new black  W 8  D 1  L 16
+random    new white  W 16  D 0  L 9
+pairs: new won both 6, split 12, old won both 6, other 1

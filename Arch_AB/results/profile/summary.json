@@ -1,0 +1,21 @@
+{
+ "wall_s": 179.4,
+ "positions": 9152,
+ "games": 195,
+ "positions_per_s": 51.0,
+ "search_stats": [
+  1560,
+  667,
+  20,
+  393,
+  0,
+  1620,
+  4892,
+  9152,
+  2319360
+ ],
+ "server_gpu_share": 0.738,
+ "server_mean_batch": 69.7,
+ "server_ms_per_call": 4.107,
+ "worker0_wall_s": 170.6
+}

@@ -60,20 +60,36 @@ class GradientGate(tf.keras.layers.Layer):
 
 
 class HeadEpochs(tf.keras.callbacks.Callback):
-    """Opens each head's gradient gate for its first limits[name] epochs, then scales its gradient by after."""
+    """Opens each head's gradient gate for its first limits[name] epochs, then lowers it linearly to after over
+    ramp_steps batches (0 = at once)."""
 
-    def __init__(self, gates, limits, after=0.0):
+    def __init__(self, gates, limits, after=0.0, ramp_steps=0):
         super().__init__()
         self.gates = gates
         self.limits = limits
         self.after = float(after)
+        self.ramp_steps = int(ramp_steps)
+        self.epoch = 0
 
     def on_epoch_begin(self, epoch, logs=None):
+        self.epoch = epoch
+        self._set(epoch * self.params["steps"])
+
+    def on_train_batch_begin(self, batch, logs=None):
+        if self.ramp_steps:
+            self._set(self.epoch * self.params["steps"] + batch)
+
+    def _set(self, step):
         for name, gate in self.gates.items():
-            target = 1.0 if epoch < self.limits[name] else self.after
-            if abs(float(gate.numpy()) - target) > 1e-6:
-                print(f"\n{name} head gradient x{target:g} from epoch {epoch + 1}")
-            gate.assign(target)
+            start = self.limits[name] * self.params["steps"]
+            progress = 1.0 if step >= start + self.ramp_steps else max(step - start + 1, 0) / max(self.ramp_steps, 1)
+            target = 1.0 - min(progress, 1.0) * (1.0 - self.after)
+            current = float(gate.numpy())
+            if abs(current - target) > 1e-6:
+                if current == 1.0:
+                    print(f"\n{name} head gradient ramping to x{self.after:g} over {self.ramp_steps} steps "
+                          f"from epoch {self.epoch + 1}")
+                gate.assign(target)
 
 
 class NormalizedValLoss(tf.keras.callbacks.Callback):

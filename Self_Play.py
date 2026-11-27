@@ -404,7 +404,13 @@ def self_play_task(worker_id,
             session = Batched_Session(channel_spec, info, request_ready, response_ready)
         else:
             providers, onnx_path = info
-            session = rt.InferenceSession(onnx_path, providers=providers)
+            if any("OpenVINO" in (p[0] if isinstance(p, tuple) else p) for p in providers):
+                import openvino  # noqa: F401  without it onnxruntime silently drops to its own CPU path
+            options = rt.SessionOptions()
+            if train_config.get("cpu_inference_threads", 0) and providers[0] == "CPUExecutionProvider":
+                options.intra_op_num_threads = train_config["cpu_inference_threads"]
+                options.inter_op_num_threads = 1
+            session = rt.InferenceSession(onnx_path, sess_options=options, providers=providers)
 
         if train_config.get("max_cache_depth", 0) not in [None, 0]: # so both 0 and None are excluded
             from Session_Cache import Cache_Wrapper
@@ -486,7 +492,8 @@ def positions_for_generation(train_config, generation):
 def run_self_play(game_class,
                   configs,
                   folder_path,
-                  per_process_wait_time=1e-3):
+                  per_process_wait_time=1e-3,
+                  on_progress=None):
     build_config, train_config, optimizer_config = configs
     if not os.path.exists(f"{folder_path}/Self_Play_Data.h5"):
         raise ValueError("Dataset file hasn't been created. Self play depends on that file!")
@@ -561,6 +568,11 @@ def run_self_play(game_class,
                 'CPUExecutionProvider']
         else:
             raise RuntimeError("No GPU execution providers available")
+    elif train_config.get("use_openvino") and "OpenVINOExecutionProvider" in available_providers:
+        threads = train_config.get("cpu_inference_threads", 0)
+        providers = [('OpenVINOExecutionProvider', {"device_type": "CPU", **({"num_of_threads": str(threads)}
+                                                                              if threads else {})}),
+                     'CPUExecutionProvider']
     else:
         providers = ['CPUExecutionProvider']
 
@@ -585,7 +597,9 @@ def run_self_play(game_class,
                                                              providers,
                                                              onnx_file_path,
                                                              request_ready,
-                                                             response_events))
+                                                             response_events,
+                                                             train_config.get("dml_bucket_step", 4),
+                                                             train_config.get("cpu_inference_threads", 0)))
         server.start()
 
     lock = mp.Lock()
@@ -636,6 +650,8 @@ def run_self_play(game_class,
             if current > last:
                 bar.update(current - last)
                 last = current
+                if on_progress is not None:
+                    on_progress(lock)
 
             if use_server and not server.is_alive():
                 # Without this the run hangs forever: Batched_Session.run waits on the

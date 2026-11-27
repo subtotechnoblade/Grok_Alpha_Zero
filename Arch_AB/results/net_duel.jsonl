@@ -1,0 +1,4 @@
+{"label": "run2g4_vs_run1g4", "a": "Quoridor/Grok_Zero_Train/4/model.onnx", "b": "tmp/quoridor_9x9_archive_gen0-12_noaux/Grok_Zero_Train/4/model.onnx", "sims": 800, "k": 8, "games": 115, "a_score": 0.965, "se": 0.012, "a_black": 0.957, "a_white": 0.974, "draws": 8, "avg_moves": 56.9}
+{"label": "run 3 gen 5 vs run 1 gen 5 (stopped early, tallied from game lines)", "games": 28, "a_score": 0.893, "se": 0.039}
+{"label": "run 3 gen 5 vs run 1 gen 12 (stopped early, tallied from game lines)", "games": 35, "a_score": 0.429, "se": 0.068}
+{"label": "run 3 gen 4 vs run 2 gen 4 (stopped early, tallied from game lines)", "games": 54, "a_score": 0.991}

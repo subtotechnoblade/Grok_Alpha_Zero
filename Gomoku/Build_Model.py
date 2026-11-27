@@ -70,7 +70,8 @@ def build_model(input_shape, policy_shape, configs):
     value = value_output(value, train_config)
 
     outputs = [policy, value] + extra_heads(x, policy_features, 1, policy_shape[0], train_config, bn_momentum,
-                                            num_aux_heads=NUM_AUX_HEADS)
+                                            num_aux_heads=NUM_AUX_HEADS,
+                                            opponent_own_head=build_config.get("opponent_own_head", False))
     return tf.keras.Model(inputs=inputs, outputs=outputs)
 
 if __name__ == "__main__":

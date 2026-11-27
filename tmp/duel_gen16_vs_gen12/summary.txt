@@ -1,0 +1,6 @@
+gen 16 vs gen 12, 100 games, 2000 sims
+score 51.5 - 48.5  (51.5% for gen 16)
+H8        new black  W 24  D 1  L 0
+H8        new white  W 0  D 0  L 25
+free      new black  W 25  D 0  L 0
+free      new white  W 2  D 0  L 23

@@ -1,0 +1,8 @@
+25 balanced openings (4 stones within 3 of the centre, |value| <= 0.15 for both nets, raw and after 800 sims)
+[1/50] random   black new white old  winner white  26 moves  |  gen 15 0.0 - 1.0 gen 16  (new as black 0.0/1, as white 0.0/0)  (1.7 min)
+[2/50] random   black old white new  winner black  27 moves  |  gen 15 0.0 - 2.0 gen 16  (new as black 0.0/1, as white 0.0/1  balanced 0%)  (1.8 min)
+[3/50] random   black new white old  winner white  30 moves  |  gen 15 0.0 - 3.0 gen 16  (new as black 0.0/2, as white 0.0/1  balanced 0%)  (2.1 min)
+[4/50] random   black old white new  winner white  38 moves  |  gen 15 1.0 - 3.0 gen 16  (new as black 0.0/2, as white 1.0/2  balanced 25%)  (2.2 min)
+[5/50] random   black new white old  winner white  28 moves  |  gen 15 1.0 - 4.0 gen 16  (new as black 0.0/3, as white 1.0/2  balanced 25%)  (2.3 min)
+[6/50] random   black new white old  winner white  30 moves  |  gen 15 1.0 - 5.0 gen 16  (new as black 0.0/4, as white 1.0/2  balanced 25%)  (2.5 min)
+[7/50] random   black new white old  winner white  30 moves  |  gen 15 1.0 - 6.0 gen 16  (new as black 0.0/5, as white 1.0/2  balanced 25%)  (2.7 min)

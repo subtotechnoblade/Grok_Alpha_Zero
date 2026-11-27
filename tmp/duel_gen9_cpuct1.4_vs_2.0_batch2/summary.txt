@@ -1,0 +1,4 @@
+new /home/dev/grok_runs/gomoku_newtech/Grok_Zero_Train gen 9 (c_puct 1.4) vs old /home/dev/grok_runs/gomoku_newtech/Grok_Zero_Train gen 9 (c_puct 2.0), 100 games, 2000 sims
+score 57.0 - 43.0  (57.0% for gen 9)
+free      new black  W 41  D 2  L 7
+free      new white  W 14  D 2  L 34

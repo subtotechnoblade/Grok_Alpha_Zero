@@ -1,0 +1,57 @@
+2026-11-09 18:29:57.831904: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-09 18:29:57.865005: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:477] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1794266997.916451    9294 cuda_dnn.cc:8310] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1794266997.933054    9294 cuda_blas.cc:1418] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-11-09 18:29:57.990466: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+I0000 00:00:1794267003.649570    9294 gpu_device.cc:2022] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 4055 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 2060, pci bus id: 0000:05:00.0, compute capability: 7.5
+I0000 00:00:1794267006.949935    9294 devices.cc:67] Number of eligible GPUs (core count >= 8, compute capability >= 0.0): 1
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1794267006.950998    9322 single_machine.cc:361] Starting new session
+I0000 00:00:1794267006.952236    9294 gpu_device.cc:2022] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 4055 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 2060, pci bus id: 0000:05:00.0, compute capability: 7.5
+I0000 00:00:1794267008.100006    9294 gpu_device.cc:2022] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 4055 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 2060, pci bus id: 0000:05:00.0, compute capability: 7.5
+I0000 00:00:1794267008.315526    9294 devices.cc:67] Number of eligible GPUs (core count >= 8, compute capability >= 0.0): 1
+I0000 00:00:1794267008.316507    9322 single_machine.cc:361] Starting new session
+I0000 00:00:1794267008.317654    9294 gpu_device.cc:2022] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 4055 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 2060, pci bus id: 0000:05:00.0, compute capability: 7.5
+WARNING:root:For now, onnxruntime only support float32 type for Gemm rewriter
+WARNING:root:For now, onnxruntime only support float32 type for Gemm rewriter
+Converting tensorflow model to onnx
+
+Successfully converted to onnx
+
+Building and caching tensorrt engine!
+Successfully built trt engine!
+25 balanced openings (4 stones within 3 of the centre, |value| <= 0.15 for both nets)
+[1/50] random   black new white old  winner white  20 moves  |  gen 13 0.0 - 1.0 gen 9  (new as black 0.0/1, as white 0.0/0)  (1.2 min)
+[2/50] random   black old white new  winner white  24 moves  |  gen 13 1.0 - 1.0 gen 9  (new as black 0.0/1, as white 1.0/1  balanced 50%)  (1.4 min)
+[3/50] random   black old white new  winner white  26 moves  |  gen 13 2.0 - 1.0 gen 9  (new as black 0.0/1, as white 2.0/2  balanced 50%)  (1.6 min)
+[4/50] random   black new white old  winner white  28 moves  |  gen 13 2.0 - 2.0 gen 9  (new as black 0.0/2, as white 2.0/2  balanced 50%)  (1.9 min)
+[5/50] random   black old white new  winner white  32 moves  |  gen 13 3.0 - 2.0 gen 9  (new as black 0.0/2, as white 3.0/3  balanced 50%)  (2.0 min)
+[6/50] random   black old white new  winner white  20 moves  |  gen 13 4.0 - 2.0 gen 9  (new as black 0.0/2, as white 4.0/4  balanced 50%)  (2.5 min)
+[7/50] random   black old white new  winner white  38 moves  |  gen 13 5.0 - 2.0 gen 9  (new as black 0.0/2, as white 5.0/5  balanced 50%)  (2.7 min)
+[8/50] random   black new white old  winner white  24 moves  |  gen 13 5.0 - 3.0 gen 9  (new as black 0.0/3, as white 5.0/5  balanced 50%)  (2.9 min)
+[9/50] random   black new white old  winner black  43 moves  |  gen 13 6.0 - 3.0 gen 9  (new as black 1.0/4, as white 5.0/5  balanced 62%)  (3.1 min)
+[10/50] random   black old white new  winner white  44 moves  |  gen 13 7.0 - 3.0 gen 9  (new as black 1.0/4, as white 6.0/6  balanced 62%)  (3.1 min)
+[11/50] random   black new white old  winner black  45 moves  |  gen 13 8.0 - 3.0 gen 9  (new as black 2.0/5, as white 6.0/6  balanced 70%)  (3.2 min)
+[12/50] random   black old white new  winner white  26 moves  |  gen 13 9.0 - 3.0 gen 9  (new as black 2.0/5, as white 7.0/7  balanced 70%)  (3.7 min)
+[13/50] random   black old white new  winner white  32 moves  |  gen 13 10.0 - 3.0 gen 9  (new as black 2.0/5, as white 8.0/8  balanced 70%)  (4.3 min)
+[14/50] random   black new white old  winner black  55 moves  |  gen 13 11.0 - 3.0 gen 9  (new as black 3.0/6, as white 8.0/8  balanced 75%)  (4.3 min)
+[15/50] random   black old white new  winner black  15 moves  |  gen 13 11.0 - 4.0 gen 9  (new as black 3.0/6, as white 8.0/9  balanced 69%)  (4.4 min)
+[16/50] random   black new white old  winner black  55 moves  |  gen 13 12.0 - 4.0 gen 9  (new as black 4.0/7, as white 8.0/9  balanced 73%)  (4.4 min)
+[17/50] random   black new white old  winner black  39 moves  |  gen 13 13.0 - 4.0 gen 9  (new as black 5.0/8, as white 8.0/9  balanced 76%)  (4.5 min)
+[18/50] random   black new white old  winner black  35 moves  |  gen 13 14.0 - 4.0 gen 9  (new as black 6.0/9, as white 8.0/9  balanced 78%)  (5.0 min)
+[19/50] random   black new white old  winner black  35 moves  |  gen 13 15.0 - 4.0 gen 9  (new as black 7.0/10, as white 8.0/9  balanced 79%)  (5.4 min)
+[20/50] random   black old white new  winner white  38 moves  |  gen 13 16.0 - 4.0 gen 9  (new as black 7.0/10, as white 9.0/10  balanced 80%)  (5.4 min)
+[21/50] random   black new white old  winner black  55 moves  |  gen 13 17.0 - 4.0 gen 9  (new as black 8.0/11, as white 9.0/10  balanced 81%)  (5.4 min)
+[22/50] random   black new white old  winner white  26 moves  |  gen 13 17.0 - 5.0 gen 9  (new as black 8.0/12, as white 9.0/10  balanced 78%)  (5.9 min)
+[23/50] random   black new white old  winner white  28 moves  |  gen 13 17.0 - 6.0 gen 9  (new as black 8.0/13, as white 9.0/10  balanced 76%)  (6.2 min)
+[24/50] random   black old white new  winner white  30 moves  |  gen 13 18.0 - 6.0 gen 9  (new as black 8.0/13, as white 10.0/11  balanced 76%)  (6.3 min)
+[25/50] random   black old white new  winner white  28 moves  |  gen 13 19.0 - 6.0 gen 9  (new as black 8.0/13, as white 11.0/12  balanced 77%)  (6.4 min)
+[26/50] random   black old white new  winner white  32 moves  |  gen 13 20.0 - 6.0 gen 9  (new as black 8.0/13, as white 12.0/13  balanced 77%)  (6.6 min)
+[27/50] random   black old white new  winner white  84 moves  |  gen 13 21.0 - 6.0 gen 9  (new as black 8.0/13, as white 13.0/14  balanced 77%)  (6.7 min)
+[28/50] random   black old white new  winner white  22 moves  |  gen 13 22.0 - 6.0 gen 9  (new as black 8.0/13, as white 14.0/15  balanced 77%)  (6.7 min)
+[29/50] random   black old white new  winner white  52 moves  |  gen 13 23.0 - 6.0 gen 9  (new as black 8.0/13, as white 15.0/16  balanced 78%)  (6.8 min)
+[30/50] random   black new white old  winner white  28 moves  |  gen 13 23.0 - 7.0 gen 9  (new as black 8.0/14, as white 15.0/16  balanced 75%)  (6.9 min)
+[31/50] random   black new white old  winner black  27 moves  |  gen 13 24.0 - 7.0 gen 9  (new as black 9.0/15, as white 15.0/16  balanced 77%)  (7.2 min)
+=== stopped at 31/50 by hand Mon Nov  9 18:38:22 EST 2026

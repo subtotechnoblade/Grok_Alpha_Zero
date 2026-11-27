@@ -1,0 +1,34 @@
+=== const gen 12 start Mon Nov  9 17:49:15 EST 2026
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1794264556.240599    6911 cuda_dnn.cc:8310] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1794264556.246405    6911 cuda_blas.cc:1418] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+Collecting data from 6 generations!
+Collecting data from gen: 11:   0%|          | 0/7976 [00:00<?, ?it/s]Collecting data from gen: 11:  25%|██▍       | 1969/7976 [00:02<00:06, 983.43it/s]Collecting data from gen: 11:  49%|████▉     | 3936/7976 [00:04<00:04, 974.70it/s]Collecting data from gen: 11:  76%|███████▌  | 6036/7976 [00:06<00:01, 1008.88it/s]Collecting data from gen: 11: 100%|██████████| 7976/7976 [00:08<00:00, 969.70it/s] 
+Collecting data from gen: 10:   0%|          | 0/4424 [00:00<?, ?it/s]Collecting data from gen: 10:  39%|███▉      | 1739/4424 [00:02<00:03, 869.24it/s]Collecting data from gen: 10:  79%|███████▊  | 3478/4424 [00:04<00:01, 844.39it/s]Collecting data from gen: 10: 100%|██████████| 4424/4424 [00:05<00:00, 822.85it/s]
+Collecting data from gen: 9:   0%|          | 0/3928 [00:00<?, ?it/s]Collecting data from gen: 9:  50%|████▉     | 1960/3928 [00:02<00:02, 979.52it/s]Collecting data from gen: 9: 100%|██████████| 3928/3928 [00:03<00:00, 996.38it/s]
+Collecting data from gen: 8:   0%|          | 0/2512 [00:00<?, ?it/s]Collecting data from gen: 8:  72%|███████▏  | 1799/2512 [00:02<00:00, 899.35it/s]Collecting data from gen: 8: 100%|██████████| 2512/2512 [00:02<00:00, 900.38it/s]
+Collecting data from gen: 7:   0%|          | 0/1160 [00:00<?, ?it/s]Collecting data from gen: 7: 100%|██████████| 1160/1160 [00:01<00:00, 940.38it/s]
+Collecting data from gen: 6: 0it [00:00, ?it/s]Collecting data from gen: 6: 0it [00:00, ?it/s]
+Dedup: train 915064 -> 654318 (28.5% removed), test 80608 -> 64522
+Sample weights: mean 1.0, max 6152.4 (the most repeated position pulls 6152x a unique one)
+Dropped test states also in train: 13890 of 64522
+Split samples heavier than 32: train 654318 -> 656965, max weight now 32.1
+----------------------------------------
+Train stats: Total states 656965
+Test stats: Total states 50632
+----------------------------------------
+=== variant B gen 12: lr 0.0005 constant, carry 1, warmup 0, from /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train/11
+I0000 00:00:1794264595.637029    6911 gpu_device.cc:2022] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 4055 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 2060, pci bus id: 0000:05:00.0, compute capability: 7.5
+/home/dev/miniconda3/envs/WSL_tensorflow_general/lib/python3.11/site-packages/keras/src/models/functional.py:238: UserWarning: The structure of `inputs` doesn't match the expected structure.
+Expected: ['inputs']
+Received: inputs=Tensor(shape=(None, 15, 15, 4))
+  warnings.warn(msg)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1794264599.975407    6967 service.cc:148] XLA service 0x72af100087b0 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I0000 00:00:1794264599.976778    6967 service.cc:156]   StreamExecutor device (0): NVIDIA GeForce RTX 2060, Compute Capability 7.5
+I0000 00:00:1794264600.296337    6967 cuda_dnn.cc:529] Loaded cuDNN version 90300
+I0000 00:00:1794264606.029547    6967 device_compiler.h:188] Compiled cluster using XLA!  This line is logged at most once for the lifetime of the process.
+Head epoch limits: wdl 1, moves_left 1, aux 1
+Optimizer state in /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train/11/optimizer_state.npz does not match this model, starting fresh
+Pre-training val: policy 27.5414 wdl 1.1714
+Epoch 1/2

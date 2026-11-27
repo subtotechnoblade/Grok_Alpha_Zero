@@ -1,5 +1,6 @@
 import os
 
+import numpy as np
 import tensorflow as tf
 
 from Net.Stablemax import Stablemax
@@ -16,8 +17,12 @@ from Net.Callbacks import NormalizedValLoss, EMAWeights, GradientGate, HeadEpoch
 from Net.Heads import LAYER_GROUPS
 
 
+def _state_key(path):
+    return path.replace("/", "|").replace("loss_scale_optimizer|", "")
+
+
 def train(train_dataloader, test_dataloader, model, learning_rate, configs: list[dict],
-          run_dir="Grok_Zero_Train"):
+          run_dir="Grok_Zero_Train", optimizer_state_in=None, optimizer_state_out=None):
     build_config, train_config, optimizer_config = configs
     # assume that save_folder path is Grok_Zero_Train/current_generation + 1
     # run_dir is where tmp_best lives. pipeline.py passes the absolute
@@ -31,12 +36,15 @@ def train(train_dataloader, test_dataloader, model, learning_rate, configs: list
     optimizer = {"adam": Adam, "nadam": Nadam, "muon": Muon,
                  "sgd": tf.keras.optimizers.SGD}[optimizer_config["optimizer"].lower()]
     kwargs = dict(optimizer_config["kwargs"])  # a copy: pipeline.py re-reads kwargs each generation
+    if optimizer_config.get("global_clipnorm"):
+        kwargs["global_clipnorm"] = float(optimizer_config["global_clipnorm"])
+    schedule = None
     if optimizer_config.get("use_orthograd", False):
         print("use_orthograd is on: step schedule disabled, using a flat lr for this generation.")
         kwargs["learning_rate"] = learning_rate
     else:
         total_steps = len(train_dataloader) * optimizer_config["train_epochs"]
-        kwargs["learning_rate"] = WarmupCosine(
+        kwargs["learning_rate"] = schedule = WarmupCosine(
             learning_rate, total_steps,
             warmup_frac=optimizer_config.get("lr_warmup_frac", 0.05),
             floor_frac=optimizer_config.get("lr_floor_frac", 0.05))
@@ -117,6 +125,24 @@ def train(train_dataloader, test_dataloader, model, learning_rate, configs: list
                         weighted_metrics={"policy": tf.keras.metrics.KLDivergence(name="policy_kld")}
                         )
 
+    if optimizer_state_in and os.path.exists(optimizer_state_in):
+        opt = train_model.optimizer
+        opt.build(train_model.trainable_variables)
+        saved = np.load(optimizer_state_in)
+        by_key = {_state_key(k): k for k in saved.files}
+        keys = [_state_key(v.path) for v in opt.variables]
+        values = ([saved[by_key[k]] for k in keys] if all(k in by_key for k in keys)
+                  else [saved[f"v{i}"] for i in range(len(saved.files))] if "v0" in saved.files else [])
+        if len(values) == len(opt.variables) and all(v.shape == tuple(var.shape) for v, var in zip(values, opt.variables)):
+            for var, value in zip(opt.variables, values):
+                var.assign(value)
+            if schedule is not None:
+                schedule.start_step = int(opt.iterations.numpy())
+            print(f"Restored optimizer state ({len(values)} variables, step {int(opt.iterations.numpy())}) "
+                  f"from {optimizer_state_in}")
+        else:
+            print(f"Optimizer state in {optimizer_state_in} does not match this model, starting fresh")
+
     baseline = train_model.evaluate(test_dataloader, verbose=0, return_dict=True)
     value_key = f"val_{value_out}_loss"
     baseline = {f"val_{k}": float(v) for k, v in baseline.items() if k in ("policy_loss", f"{value_out}_loss")}
@@ -143,13 +169,17 @@ def train(train_dataloader, test_dataloader, model, learning_rate, configs: list
                                        bn_batches=optimizer_config.get("ema_bn_batches", 50)))
         validation_data = None
     if gates:
-        callbacks.insert(0, HeadEpochs(gates, limits, optimizer_config.get("head_after_scale", 0.0)))
+        callbacks.insert(0, HeadEpochs(gates, limits, optimizer_config.get("head_after_scale", 0.0),
+                                       optimizer_config.get("head_ramp_steps", 350)))
 
     train_model.fit(train_dataloader,
                     validation_data=validation_data,
                     epochs=optimizer_config["train_epochs"],
                     callbacks=callbacks)
 
+    if optimizer_state_out:
+        os.makedirs(os.path.dirname(optimizer_state_out) or ".", exist_ok=True)
+        np.savez(optimizer_state_out, **{v.path.replace("/", "|"): v.numpy() for v in train_model.optimizer.variables})
     train_model.load_weights(tmp_best)
     os.remove(tmp_best)
     return model

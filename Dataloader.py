@@ -1,14 +1,34 @@
-import hashlib
 from pathlib import Path
 from warnings import warn
 import h5py as h5
 import numpy as np
-from numba import njit
 
 from glob import glob
 from tqdm import tqdm
 
 import tensorflow as tf
+
+
+def _row_keys(states):
+    states = np.ascontiguousarray(states)
+    flat = states.reshape(len(states), int(np.prod(states.shape[1:])))
+    return flat.view(np.dtype((np.void, flat.shape[1] * flat.dtype.itemsize))).ravel()
+
+
+def _group_means(rows, order, starts, weights, weight_sums, out, max_rows=1 << 18):
+    """Weighted mean of `rows` per group into `out` (float32), summing in float64 a block of
+    groups at a time so no float64 copy of the whole array is ever made."""
+    num_rows, num_groups = len(order), len(starts)
+    bounds = np.unique(np.searchsorted(starts, np.arange(0, num_rows, max_rows), side="right") - 1)
+    bounds = np.append(bounds, num_groups)
+    for g0, g1 in zip(bounds[:-1], bounds[1:]):
+        r0, r1 = starts[g0], (starts[g1] if g1 < num_groups else num_rows)
+        index = order[r0:r1]
+        with np.errstate(under="ignore", invalid="ignore"):
+            block = rows[index] * weights[index, None]
+            sums = np.add.reduceat(block, starts[g0:g1] - r0, axis=0, dtype=np.float64)
+            out[g0:g1] = sums / np.maximum(weight_sums[g0:g1], 1e-12)[:, None]
+
 
 def dedup_average(states, policies, values, sample_weights=None):
     """Merge byte-identical states into ONE sample whose targets are the
@@ -39,51 +59,39 @@ def dedup_average(states, policies, values, sample_weights=None):
     its own root target (agreement 0.000) - the opening prior handed to the
     search each generation was simply unfitted.
     """
-    if len(states) == 0:
-        return list(states), list(policies), list(values), np.ones(0, dtype=np.float32)
-
     states = np.asarray(states)
-    policies = np.asarray(policies, dtype=np.float64)  # float64: groups reach 100s of members
-    values = np.asarray(values, dtype=np.float64).reshape(len(states), -1)
+    policies = np.asarray(policies, dtype=np.float32)
+    values = np.asarray(values, dtype=np.float32).reshape(len(states), -1)
+    if len(states) == 0:
+        return states, policies, values, np.ones(0, dtype=np.float32)
 
-    flat = states.reshape(len(states), -1)
-    uniq, inverse = np.unique(flat, axis=0, return_inverse=True)
+    _, first, inverse = np.unique(_row_keys(states), return_index=True, return_inverse=True)
     inverse = inverse.reshape(-1)
-    weights = (np.ones(len(states)) if sample_weights is None
-               else np.asarray(sample_weights, dtype=np.float64).reshape(-1))
-    counts = np.bincount(inverse, weights=weights, minlength=len(uniq))
+    weights = (np.ones(len(states), np.float32) if sample_weights is None
+               else np.asarray(sample_weights, dtype=np.float32).reshape(-1))
+    counts = np.bincount(inverse, weights=weights.astype(np.float64), minlength=len(first))
+    order = np.argsort(inverse, kind="stable")
+    starts = np.concatenate([[0], np.cumsum(np.bincount(inverse, minlength=len(first)))[:-1]])
 
-    policy_means = np.zeros((len(uniq), policies.shape[1]))
-    value_means = np.zeros((len(uniq), values.shape[1]))
-    with np.errstate(under="ignore"):
-        np.add.at(policy_means, inverse, policies * weights[:, None])
-        np.add.at(value_means, inverse, values * weights[:, None])
-        policy_means /= np.maximum(counts, 1e-12)[:, None]
-        value_means /= np.maximum(counts, 1e-12)[:, None]
-    # a mean of normalized distributions is still normalized, no renorm needed
-
-    # return lists of per-sample arrays, exactly the shape split() accumulates
-    with np.errstate(under="ignore"):
-        return (list(uniq.reshape(-1, *states.shape[1:])),
-                list(policy_means.astype(np.float32)),
-                list(value_means.astype(np.float32)),
-                counts.astype(np.float32))
-
+    policy_means = np.empty((len(first), policies.shape[1]), np.float32)
+    value_means = np.empty((len(first), values.shape[1]), np.float32)
+    _group_means(policies, order, starts, weights, counts, policy_means)
+    _group_means(values, order, starts, weights, counts, value_means)
+    return states[first], policy_means, value_means, counts.astype(np.float32)
 
 
 def drop_seen_test_states(train_states, test_states, test_policies, test_values, test_weights):
     """Remove every test state that is byte-identical to some train state. The game-id split
     keeps a game and its augmentations together, but other games still reach the same boards
     (openings, symmetric copies of whole games). Test weights are renormalized to mean 1."""
-    seen = {hashlib.blake2b(np.ascontiguousarray(s).tobytes(), digest_size=16).digest() for s in train_states}
-    keep = np.array([hashlib.blake2b(np.ascontiguousarray(s).tobytes(), digest_size=16).digest() not in seen
-                     for s in test_states], dtype=bool)
+    seen = set(_row_keys(train_states).tolist())
+    keep = np.fromiter((key not in seen for key in _row_keys(test_states).tolist()), dtype=bool,
+                       count=len(test_states))
     test_weights = np.asarray(test_weights, dtype=np.float32)[keep]
     if len(test_weights):
         test_weights *= len(test_weights) / test_weights.sum()
-    index = np.flatnonzero(keep)
-    return ([test_states[i] for i in index], [test_policies[i] for i in index],
-            [test_values[i] for i in index], test_weights, int((~keep).sum()))
+    return (np.asarray(test_states)[keep], np.asarray(test_policies)[keep], np.asarray(test_values)[keep],
+            test_weights, int((~keep).sum()))
 
 
 def split_heavy_samples(states, policies, values, weights, max_weight):
@@ -97,8 +105,7 @@ def split_heavy_samples(states, policies, values, weights, max_weight):
     index = np.repeat(np.arange(len(weights)), repeats)
     split_weights = np.repeat(weights / repeats, repeats)
     split_weights *= len(split_weights) / split_weights.sum()
-    return ([states[i] for i in index], [policies[i] for i in index], [values[i] for i in index],
-            split_weights.astype(np.float32))
+    return states[index], policies[index], values[index], split_weights.astype(np.float32)
 
 
 class Create_Train_Test_Split:
@@ -124,6 +131,7 @@ class Create_Train_Test_Split:
         self.cheap_target_weight = cheap_target_weight
         self.value_width = value_width
         self.opponent_policy = opponent_policy
+        self.packed_shape = None
         np.random.seed()
 
         gen_dirs = [path for path in glob(self.parent_path + "/*") if Path(path).name.isdigit()]
@@ -143,22 +151,13 @@ class Create_Train_Test_Split:
         self.dedup_average = dedup_average
         self.max_sample_weight = max_sample_weight
 
-
-    def split(self):
-        print(f"Collecting data from {len(self.files)} generations!")
-        self.train_states, self.train_policies, self.train_values = [], [], []
-        self.test_states, self.test_policies, self.test_values = [], [], []
-        train_base, test_base = [], []
-
-        train_percent = self.train_percent
-        test_percent = self.test_percent
-
-        total_games = 0
-
+    def _plan(self):
+        """Pick every (file, dataset ids) per split side and count rows, reading only metadata."""
+        plan, rows = [], {"train": 0, "test": 0}
+        train_percent, test_percent = self.train_percent, self.test_percent
         for file_path in self.files:
             with h5.File(file_path, mode="r") as file:
-                generation = Path(file_path).parent.name  # separator agnostic, os.path.join
-                # gives backslashes on windows and split("/") silently returned the whole path
+                generation = Path(file_path).parent.name
 
                 # Self_Play writes one game as `augmentations` CONSECUTIVE dataset triples,
                 # so dataset_id = game_id * augmentations + k (2 per game for connect4,
@@ -190,59 +189,88 @@ class Create_Train_Test_Split:
                 # test_percent is held out in every window and is never trained on
                 game_draws = np.random.default_rng([int(generation), 0]).random(num_games)
                 train_draws = (game_draws - self.test_percent) / max(1.0 - self.test_percent, 1e-12)
+                is_test = game_draws < test_percent
+                is_train = (game_draws >= self.test_percent) & (train_draws < train_percent)
 
-                test_game_ids = set(np.flatnonzero(game_draws < test_percent).tolist())
-                train_game_ids = set(np.flatnonzero((game_draws >= self.test_percent)
-                                                    & (train_draws < train_percent)).tolist())
+                datasets = []
+                for game_id in np.flatnonzero(is_test | is_train):
+                    side = "test" if is_test[game_id] else "train"
+                    for dataset_id in range(game_id * augmentations, (game_id + 1) * augmentations):
+                        n = file[f"boards_{dataset_id}"].shape[0]
+                        datasets.append((dataset_id, side, n))
+                        rows[side] += n
+                plan.append((file_path, generation, datasets))
 
-                for game_id in tqdm(range(num_games), desc=f"Collecting data from gen: {generation}"):
-                    is_test = game_id in test_game_ids
-                    if not is_test and game_id not in train_game_ids:
-                        continue  # dropped by train_percent / test_percent for this generation
+            train_percent = max(train_percent - self.train_decay, 0.0)
+            test_percent = max(test_percent - self.test_decay, 0.0)
+        return plan, rows
 
-                    first_dataset_id = game_id * augmentations
+    def _allocate(self, rows):
+        with h5.File(self.files[0], mode="r") as file:
+            boards = file["boards_0"][:]
+            policy_width = file["policies_0"].shape[1] * (2 if self.opponent_policy else 1)
+            aux_width = int(np.prod(file["aux_heads_0"].shape[1:])) if self.aux_heads else 0
+        state_shape = boards.shape[1:]
+        if np.issubdtype(boards.dtype, np.integer) and boards.min() >= 0 and boards.max() <= 1:
+            self.packed_shape = state_shape
+            state_row = ((int(np.prod(state_shape)) + 7) // 8,)
+            state_dtype = np.uint8
+        else:
+            state_row, state_dtype = state_shape, boards.dtype
+        self.state_dtype = boards.dtype
+        value_width = self.value_width + aux_width + (1 if self.moves_left_scale else 0)
+        return {side: {"states": np.empty((n, *state_row), state_dtype),
+                       "policies": np.empty((n, policy_width), np.float32),
+                       "values": np.empty((n, value_width), np.float32),
+                       "base": np.empty(n, np.float32)} for side, n in rows.items()}
 
-                    if is_test:
-                        states, policies, values = self.test_states, self.test_policies, self.test_values
-                        base = test_base
+    def _fill(self, plan, arrays):
+        pos = {"train": 0, "test": 0}
+        for file_path, generation, datasets in plan:
+            with h5.File(file_path, mode="r") as file:
+                for dataset_id, side, n in tqdm(datasets, desc=f"Collecting data from gen: {generation}",
+                                                mininterval=2.0):
+                    a, sl = arrays[side], slice(pos[side], pos[side] + n)
+                    boards = file[f"boards_{dataset_id}"][:]
+                    if self.packed_shape is not None:
+                        if boards.min() < 0 or boards.max() > 1:
+                            raise ValueError(f"gen {generation} boards_{dataset_id} is not 0/1, cannot bit-pack")
+                        a["states"][sl] = np.packbits(boards.reshape(n, -1).astype(np.uint8), axis=1)
                     else:
-                        states, policies, values = self.train_states, self.train_policies, self.train_values
-                        base = train_base
+                        a["states"][sl] = boards
+                    game_policies = file[f"policies_{dataset_id}"][:]
+                    if f"sample_weights_{dataset_id}" in file:
+                        game_weights = file[f"sample_weights_{dataset_id}"][:]
+                        if self.cheap_policy_scale != 1.0:
+                            cheap = np.isclose(game_weights, self.cheap_target_weight)
+                            game_policies[cheap] *= self.cheap_policy_scale
+                    else:
+                        game_weights = np.ones(n, np.float32)
+                    a["base"][sl] = game_weights
+                    width = game_policies.shape[1]
+                    a["policies"][sl, :width] = game_policies
+                    if self.opponent_policy:
+                        a["policies"][sl, width:] = file[f"opponent_policies_{dataset_id}"][:]
+                    col = self.value_width
+                    a["values"][sl, :col] = file[f"values_{dataset_id}"][:]
+                    if self.aux_heads:
+                        aux = file[f"aux_heads_{dataset_id}"][:].reshape(n, -1)
+                        a["values"][sl, col:col + aux.shape[1]] = aux
+                        col += aux.shape[1]
+                    if self.moves_left_scale:
+                        a["values"][sl, col] = file[f"moves_left_{dataset_id}"][:].astype(np.float32) / self.moves_left_scale
+                    pos[side] += n
 
-                    # every augmentation of a game follows that game into the same split
-                    for dataset_id in range(first_dataset_id, first_dataset_id + augmentations):
-                        game_boards = file[f"boards_{dataset_id}"]
-                        states += list(game_boards)
-                        game_policies = file[f"policies_{dataset_id}"][:]
-                        if f"sample_weights_{dataset_id}" in file:
-                            game_weights = file[f"sample_weights_{dataset_id}"][:]
-                            base += list(game_weights)
-                            if self.cheap_policy_scale != 1.0:
-                                cheap = np.isclose(game_weights, self.cheap_target_weight)
-                                game_policies[cheap] *= self.cheap_policy_scale
-                        else:
-                            base += [1.0] * len(game_boards)
-                        if self.opponent_policy:
-                            policies += list(np.concatenate([game_policies,
-                                                             file[f"opponent_policies_{dataset_id}"][:]], axis=1))
-                        else:
-                            policies += list(game_policies)
-                        game_values = [file[f"values_{dataset_id}"][:]]
-                        if self.aux_heads:
-                            game_values.append(file[f"aux_heads_{dataset_id}"][:].reshape(len(game_values[0]), -1))
-                        if self.moves_left_scale:
-                            game_values.append(file[f"moves_left_{dataset_id}"][:].reshape(-1, 1).astype(np.float32)
-                                               / self.moves_left_scale)
-                        values += list(np.concatenate(game_values, axis=1))
-
-                    total_games += 1
-
-            # no shuffle here on purpose, Dataloader.on_epoch_end reshuffles every epoch
-            train_percent -= self.train_decay
-            test_percent -= self.test_decay
-
-            train_percent = max(train_percent, 0.0)
-            test_percent = max(test_percent, 0.0)
+    def split(self):
+        print(f"Collecting data from {len(self.files)} generations!")
+        plan, rows = self._plan()
+        arrays = self._allocate(rows)
+        self._fill(plan, arrays)
+        train, test = arrays["train"], arrays["test"]
+        self.train_states, self.train_policies, self.train_values = train["states"], train["policies"], train["values"]
+        self.test_states, self.test_policies, self.test_values = test["states"], test["policies"], test["values"]
+        train_base, test_base = train["base"], test["base"]
+        del arrays, train, test
 
         if self.dedup_average:
             num_train, num_test = len(self.train_states), len(self.test_states)
@@ -266,7 +294,6 @@ class Create_Train_Test_Split:
                       f"(the most repeated position pulls {self.train_weights.max():.0f}x a unique one)")
         else:
             # no dedup -> every stored sample already carries its own frequency
-            train_base, test_base = np.asarray(train_base, np.float32), np.asarray(test_base, np.float32)
             self.train_weights = train_base * (len(train_base) / max(1e-12, train_base.sum()))
             self.test_weights = test_base * (len(test_base) / max(1e-12, test_base.sum()))
 
@@ -285,7 +312,6 @@ class Create_Train_Test_Split:
                   f"{len(self.train_states)}, max weight now {self.train_weights.max():.1f}")
 
         print("-" * 40)
-        # print(f"Total Games: {total_games}")
         print(f"Train stats: Total states {len(self.train_values)}")
         print(f"Test stats: Total states {len(self.test_values)}")
         print("-" * 40)
@@ -296,18 +322,19 @@ class Create_Train_Test_Split:
 class Dataloader(tf.keras.utils.PyDataset):
     def __init__(self, states, policies, values, batch_size, weights=None, aux_heads=False,
                  soft_policy_temperature=None, opponent_policy=False, value_width=1, input_dtype=None,
-                 moves_left=False, *args, **kwargs):
+                 moves_left=False, packed_shape=None, state_dtype=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         np.random.seed()
         self.aux_heads = aux_heads
         self.moves_left = moves_left
         self.opponent_policy = opponent_policy
         self.value_width = value_width
-        self.input_dtype = input_dtype
         self.soft_policy_temperature = soft_policy_temperature
-        self.states = states
-        self.policies = policies
-        self.values = values
+        self.states = np.asarray(states)
+        self.policies = np.asarray(policies)
+        self.values = np.asarray(values)
+        self.packed_shape = packed_shape
+        self.input_dtype = input_dtype or state_dtype or self.states.dtype
         # per-sample loss weights (occurrence counts after dedup). None -> uniform
         self.weights = (np.asarray(weights, dtype=np.float32) if weights is not None
                         else np.ones(len(states), dtype=np.float32))
@@ -334,17 +361,16 @@ class Dataloader(tf.keras.utils.PyDataset):
 
     def __len__(self):
         return len(self.batch_indexes)
+
     def __getitem__(self, idx):
         batched_indexes = self.batch_indexes[idx]
-        len_batched_indexes = len(batched_indexes)
-        states = np.zeros((len_batched_indexes, *self.states[0].shape), dtype=self.input_dtype or self.states[0].dtype)
-        policies = np.zeros((len_batched_indexes, *self.policies[0].shape), dtype=self.policies[0].dtype)
-        values = np.zeros((len_batched_indexes, *self.values[0].shape), dtype=self.values[0].dtype)
-
-        for i, batched_index in enumerate(batched_indexes):
-            states[i] = self.states[batched_index]
-            policies[i] = self.policies[batched_index]
-            values[i] = self.values[batched_index]
+        if self.packed_shape is not None:
+            bits = np.unpackbits(self.states[batched_indexes], axis=1, count=int(np.prod(self.packed_shape)))
+            states = bits.reshape(len(batched_indexes), *self.packed_shape).astype(self.input_dtype, copy=False)
+        else:
+            states = self.states[batched_indexes].astype(self.input_dtype, copy=False)
+        policies = self.policies[batched_indexes]
+        values = self.values[batched_indexes]
         weights = self.weights[batched_indexes]
         # (inputs, targets, sample_weights) - keras applies the weights inside the
         # compiled loss wrapper, the custom Loss classes need no change. The weight
@@ -369,6 +395,7 @@ class Dataloader(tf.keras.utils.PyDataset):
             target_weights.append((weights * known).astype(np.float32))
         return states, tuple(targets), tuple(target_weights)
 
+
 def Create_Dataset(folder_path,
                    num_previous_generations,
                    train_batch_size,
@@ -387,8 +414,7 @@ def Create_Dataset(folder_path,
                    moves_left_scale=None,
                    cheap_policy_scale=1.0,
                    cheap_target_weight=0.25):
-    ((train_states, train_policies, train_values, train_weights),
-     (test_states, test_policies, test_values, test_weights)) = Create_Train_Test_Split(
+    splitter = Create_Train_Test_Split(
         folder_path,
         num_previous_generations,
         train_percent,
@@ -402,56 +428,17 @@ def Create_Dataset(folder_path,
         value_width=value_width,
         moves_left_scale=moves_left_scale,
         cheap_policy_scale=cheap_policy_scale,
-        cheap_target_weight=cheap_target_weight).split()
+        cheap_target_weight=cheap_target_weight)
+    ((train_states, train_policies, train_values, train_weights),
+     (test_states, test_policies, test_values, test_weights)) = splitter.split()
 
+    common = dict(aux_heads=aux_heads, soft_policy_temperature=soft_policy_temperature,
+                  opponent_policy=opponent_policy, value_width=value_width, input_dtype=input_dtype,
+                  moves_left=bool(moves_left_scale), packed_shape=splitter.packed_shape,
+                  state_dtype=splitter.state_dtype)
     train_dataloader = Dataloader(train_states, train_policies, train_values, train_batch_size,
-                                  weights=train_weights, aux_heads=aux_heads,
-                                  soft_policy_temperature=soft_policy_temperature,
-                                  opponent_policy=opponent_policy,
-                                  value_width=value_width,
-                                  input_dtype=input_dtype,
-                                  moves_left=bool(moves_left_scale))
+                                  weights=train_weights, **common)
     test_dataloader = Dataloader(test_states, test_policies, test_values,
                                  train_batch_size if test_batch_size is None else test_batch_size,
-                                 weights=test_weights, aux_heads=aux_heads,
-                                 soft_policy_temperature=soft_policy_temperature,
-                                 opponent_policy=opponent_policy,
-                                  value_width=value_width,
-                                  input_dtype=input_dtype,
-                                  moves_left=bool(moves_left_scale))
+                                 weights=test_weights, **common)
     return train_dataloader, test_dataloader
-
-if __name__ == "__main__":
-    import time
-    parent_path = "Gomoku/Grok_Zero_Train"
-    split = Create_Train_Test_Split(parent_path, 3)
-    ((train_state, train_policies, train_values, train_weights),
-     (test_states, test_policies, test_values, test_weights)) = split.split()
-
-    # board1 = np.zeros((6, 7), dtype=np.uint64)
-    # board2 = np.zeros((6, 7), dtype=np.uint64)
-    # board2[0][0] = 1
-    # print(board1)
-    # print(board2)
-    #
-    # boards = np.stack([board1 for _ in range(10)], 0)
-    # s = time.time()
-    # for _ in range(1000):
-    #     board_hash(boards)
-    # print(time.time() - s)
-
-    # print(h1, h2)
-    # print(h1 == h2)
-
-    # train_state = np.array(train_state)
-
-    # data_loader = Dataloader(train_state, train_policies, train_values, 1)
-    # for batched_states, (batched_policies, batched_values) in data_loader:
-    #     print(batched_states[:, :, :, 1])
-    #     print(batched_policies[0].reshape((3, 3)))
-    #     raise ValueError
-    #     if np.sum(batched_states[:, :, :, 1] * batched_policies[0].reshape((3, 3))) != 0:
-    #         print(batched_states[:, :, :, 1])
-    #         print(batched_policies[0].reshape((3, 3)))
-    #         print(batched_values)
-    #         raise ValueError("Sth went wrong")

@@ -1,0 +1,6 @@
+new /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train gen 9 (c_puct 2.0, moves-left bonus (0.6, 0.004, 0.05)) vs old /home/dev/grok_runs/gomoku_movesleft/Grok_Zero_Train gen 9 (c_puct 2.0, moves-left bonus None), 48 games, 1000 sims
+score 24.0 - 24.0  (50.0% for gen 9)
+balanced  new black  W 2  D 0  L 10
+balanced  new white  W 11  D 0  L 1
+free      new black  W 8  D 2  L 2
+free      new white  W 2  D 0  L 10

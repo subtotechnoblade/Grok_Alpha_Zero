@@ -1,0 +1,25 @@
+# Gomoku 15x15, papergames opponent (black) vs gen 12 (white, engine), white wins. (x, y) as in play.py, y down, 0-indexed.
+ 1 B 7 7
+ 2 W 6 8
+ 3 B 5 9
+ 4 W 5 7
+ 5 B 7 9
+ 6 W 7 8
+ 7 B 8 8
+ 8 W 6 10
+ 9 B 6 9
+10 W 8 9
+11 B 9 9
+12 W 6 6
+13 B 10 10
+14 W 11 11
+15 B 9 10
+16 W 7 5
+17 B 4 8
+18 W 6 7
+19 B 9 11
+20 W 6 5
+21 B 6 4
+22 W 4 5
+23 B 5 6
+24 W 5 5
