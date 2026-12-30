@@ -303,6 +303,8 @@ def Train_NN(game_class, build_model_fn, configs, generation, folder_path, save_
     else:
         model.load_weights(f"{folder_path}/model.weights.h5")
         learning_rate = lr_at(generation)
+        if train_config.get("train_reuse"):
+            configs = (configs[0], train_config, {**optimizer_config, "train_epochs": 1})
 
     print(f"Started training for generation: {generation} using lr = {learning_rate}!")
     train_dataloader, test_dataloader = Create_Dataset(str(Path(folder_path).parent),
@@ -320,7 +322,8 @@ def Train_NN(game_class, build_model_fn, configs, generation, folder_path, save_
                                                        moves_left_scale=train_config.get("moves_left_scale", 50.0)
                                                        if train_config.get("moves_left_head", False) else None,
                                                        cheap_policy_scale=train_config.get("cheap_policy_scale", 1.0),
-                                                       cheap_target_weight=train_config.get("cheap_target_weight", 0.25))
+                                                       cheap_target_weight=train_config.get("cheap_target_weight", 0.25),
+                                                       train_reuse=None if retrain else train_config.get("train_reuse"))
     carry = optimizer_config.get("carry_optimizer_state", False)
     model = train(train_dataloader, test_dataloader, model, learning_rate, configs,
                   run_dir=Path(run_dir).as_posix(),

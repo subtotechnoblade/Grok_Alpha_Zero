@@ -132,6 +132,7 @@ class Create_Train_Test_Split:
         self.value_width = value_width
         self.opponent_policy = opponent_policy
         self.packed_shape = None
+        self.new_positions = None
         np.random.seed()
 
         gen_dirs = [path for path in glob(self.parent_path + "/*") if Path(path).name.isdigit()]
@@ -200,6 +201,8 @@ class Create_Train_Test_Split:
                         datasets.append((dataset_id, side, n))
                         rows[side] += n
                 plan.append((file_path, generation, datasets))
+                if self.new_positions is None:
+                    self.new_positions = sum(n for _, side, n in datasets if side == "train") / augmentations
 
             train_percent = max(train_percent - self.train_decay, 0.0)
             test_percent = max(test_percent - self.test_decay, 0.0)
@@ -322,9 +325,10 @@ class Create_Train_Test_Split:
 class Dataloader(tf.keras.utils.PyDataset):
     def __init__(self, states, policies, values, batch_size, weights=None, aux_heads=False,
                  soft_policy_temperature=None, opponent_policy=False, value_width=1, input_dtype=None,
-                 moves_left=False, packed_shape=None, state_dtype=None, *args, **kwargs):
+                 moves_left=False, packed_shape=None, state_dtype=None, steps=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         np.random.seed()
+        self.steps = steps
         self.aux_heads = aux_heads
         self.moves_left = moves_left
         self.opponent_policy = opponent_policy
@@ -348,6 +352,9 @@ class Dataloader(tf.keras.utils.PyDataset):
 
     def on_epoch_end(self):
         np.random.seed()
+        if self.steps:
+            self.batch_indexes = [*np.random.randint(0, self.num_samples, (self.steps, self.batch_size))]
+            return
         self.indexes = np.random.permutation(self.num_samples)
 
         num_samples = len(self.indexes)
@@ -413,7 +420,8 @@ def Create_Dataset(folder_path,
                    input_dtype=None,
                    moves_left_scale=None,
                    cheap_policy_scale=1.0,
-                   cheap_target_weight=0.25):
+                   cheap_target_weight=0.25,
+                   train_reuse=None):
     splitter = Create_Train_Test_Split(
         folder_path,
         num_previous_generations,
@@ -436,8 +444,13 @@ def Create_Dataset(folder_path,
                   opponent_policy=opponent_policy, value_width=value_width, input_dtype=input_dtype,
                   moves_left=bool(moves_left_scale), packed_shape=splitter.packed_shape,
                   state_dtype=splitter.state_dtype)
+    steps = None
+    if train_reuse:
+        steps = max(1, round(train_reuse * splitter.new_positions / train_batch_size))
+        print(f"train_reuse {train_reuse}: {steps} steps of {train_batch_size} for "
+              f"{splitter.new_positions:.0f} new positions, window of {len(train_states)} rows")
     train_dataloader = Dataloader(train_states, train_policies, train_values, train_batch_size,
-                                  weights=train_weights, **common)
+                                  weights=train_weights, steps=steps, **common)
     test_dataloader = Dataloader(test_states, test_policies, test_values,
                                  train_batch_size if test_batch_size is None else test_batch_size,
                                  weights=test_weights, **common)

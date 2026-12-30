@@ -330,14 +330,21 @@ class TrainConfig(ConfigBase):
         "Value gap that escalates. Absolute, so escalation fades as the value head improves."),
         check=_non_negative)
     cheap_policy_targets = Param(False, help=(
-        "Also record cheap positions, with a completed-Q policy target (softmax(log prior + sigma(completed Q))) "
+        "Also record cheap positions, with a completed-Q policy target (softmax(log prior + m * completed Q)) "
         "instead of visit counts, at sample weight cheap_target_weight."))
     cheap_target_weight = Param(0.25, help="Sample weight of a cheap position's targets.", check=_non_negative)
     cheap_policy_scale = Param(1.0, help=(
         "Extra factor on a cheap position's policy loss only, applied in training (cheap rows are the ones stored at "
         "cheap_target_weight). 0 = the policy learns from full searches only, the value still uses every position."),
         check=_non_negative)
-    completed_q_scale = Param(0.1, help="c_scale in sigma(q) = (50 + max visits) * c_scale * q.", check=_positive)
+    completed_q_base = Param(1.25, help=(
+        "The completed-Q target is softmax(log prior + m * Q) with Q in [0, 1] and "
+        "m = completed_q_base * root visits ** completed_q_power."), check=_positive)
+    completed_q_power = Param(0.4, help="See completed_q_base. 0 = the same sharpness at every search size.",
+                              check=_non_negative)
+    full_completed_q = Param(False, help=(
+        "Full searches also record the completed-Q policy target instead of pruned visit counts. Root noise and "
+        "forced playouts still steer the search."))
     surprise_weighting = Param(False, help=(
         "KataGo policy surprise weighting: a recorded full search gets weight 0.5 + 0.5 * KL(target || prior) / "
         "mean KL over that game's full searches, so weights still average 1."))
@@ -392,6 +399,11 @@ class TrainConfig(ConfigBase):
     train_batch_size = Param(1024, help="Samples per training batch.",
                              check=_positive)
     test_batch_size = Param(None, help="None = use train_batch_size.")
+    train_reuse = Param(None, help=(
+        "Gradient sample visits per newly searched position (stored symmetries count as one position). "
+        "Each generation trains reuse * new positions / train_batch_size steps on batches drawn uniformly "
+        "from the window, instead of train_epochs passes. AlphaZero ran at about 1-2. None = epochs."),
+        check=lambda v: None if v is None or v > 0 else "must be > 0 or None")
 
     # ---- fresh retrains ----
     regrow_network = Param(False, help=(

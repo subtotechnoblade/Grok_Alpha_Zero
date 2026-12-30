@@ -49,6 +49,10 @@ class Self_Play:
         self.use_cap = self.cap.enabled and generation > 0 and not train_config["use_gumbel"]
         self.record_cheap = self.use_cap and bool(train_config.get("cheap_policy_targets", False))
         self.surprise_weighting = bool(train_config.get("surprise_weighting", False)) and not train_config["use_gumbel"]
+        self.full_completed_q = (bool(train_config.get("full_completed_q", False)) and generation > 0
+                                 and not train_config["use_gumbel"])
+        self.completed_q = dict(base=train_config.get("completed_q_base", 1.25),
+                                power=train_config.get("completed_q_power", 0.4))
 
         leaves_per_batch = 1 if train_config["use_gumbel"] else self.train_config.get("leaves_per_batch", 1)
         self.cycles = self.train_config["MCTS_iteration_limit"] // leaves_per_batch
@@ -159,12 +163,18 @@ class Self_Play:
                 if kind is None:
                     root = self.mcts.root
                     policy = completed_q_policy(root.child_visits, root.child_values, self.mcts.root_priors(), net_value,
-                                                c_scale=self.train_config.get("completed_q_scale", 0.1))
+                                                **self.completed_q)
                     improved_policy = self.game.compute_policy_improvement(zip(self._root_actions(), policy))
                     sample_weights.append(self.train_config.get("cheap_target_weight", 0.25))
                     surprises.append(np.nan)
                 else:
-                    improved_policy = self.game.compute_policy_improvement(map(lambda x: x[:2], action_probs)) # This takes the first and seconds element of which is the [action, prob]
+                    if self.full_completed_q:
+                        root = self.mcts.root
+                        policy = completed_q_policy(root.child_visits, root.child_values, self.mcts.root_priors(),
+                                                    self.mcts.root_value(), **self.completed_q)
+                        improved_policy = self.game.compute_policy_improvement(zip(self._root_actions(), policy))
+                    else:
+                        improved_policy = self.game.compute_policy_improvement(map(lambda x: x[:2], action_probs)) # This takes the first and seconds element of which is the [action, prob]
                     sample_weights.append(1.0)
                     if self.surprise_weighting:
                         root = self.mcts.root

@@ -43,8 +43,9 @@ def policy_surprise(child_visits, child_priors):
     return float(np.sum(pi[seen] * np.log(pi[seen] / priors[seen])))
 
 
-def completed_q_policy(child_visits, child_values, child_priors, net_value, c_visit=50.0, c_scale=0.1):
-    """Gumbel MuZero's improved policy softmax(log prior + sigma(completed Q)), from any search tree's root stats.
+def completed_q_policy(child_visits, child_values, child_priors, net_value, base=1.25, power=0.4):
+    """Gumbel MuZero's improved policy softmax(log prior + m * completed Q), from any search tree's root stats, with
+    m = base * root visits ** power.
     Unvisited moves get v_mix, the prior-weighted mean of the visited Q values mixed with the network value.
     Q is mapped from [-1, 1] to [0, 1] on a fixed scale, so a lost position's near-equal Qs give a near-prior target."""
     visits = np.asarray(child_visits, dtype=np.float64)
@@ -57,7 +58,7 @@ def completed_q_policy(child_visits, child_values, child_priors, net_value, c_vi
     weighted_q = (priors[seen] * q[seen]).sum() / priors[seen].sum() if seen.any() else 0.0
     v_mix = (float(net_value) + weighted_q * total) / (total + 1)
     completed = (np.clip(np.where(seen, q, v_mix), -1.0, 1.0) + 1.0) / 2.0
-    logits = np.log(priors) + (c_visit + visits.max()) * c_scale * completed
+    logits = np.log(priors) + base * total ** power * completed
     logits -= logits.max()
     with np.errstate(under="ignore"):
         policy = np.exp(logits)
