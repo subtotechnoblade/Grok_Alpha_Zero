@@ -1,0 +1,265 @@
+{
+ "model": "/home/dev/grok_runs/connect4_bench3/Grok_Zero_Train/5/model.onnx",
+ "seconds": 105.2,
+ "sims": 250,
+ "workers": 8,
+ "seed": 20261229,
+ "network": {
+  "main": {
+   "accuracy": 0.7965,
+   "correct": 270,
+   "positions": 339,
+   "ci95": [
+    0.7504,
+    0.8359
+   ]
+  },
+  "all": {
+   "accuracy": 0.9003,
+   "correct": 623,
+   "positions": 692,
+   "ci95": [
+    0.8757,
+    0.9205
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.7931,
+   "correct": 23,
+   "positions": 29,
+   "ci95": [
+    0.6161,
+    0.9015
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.7808,
+   "correct": 57,
+   "positions": 73,
+   "ci95": [
+    0.6732,
+    0.8603
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.7317,
+   "correct": 60,
+   "positions": 82,
+   "ci95": [
+    0.627,
+    0.8156
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.8125,
+   "correct": 78,
+   "positions": 96,
+   "ci95": [
+    0.723,
+    0.878
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 0.8814,
+   "correct": 52,
+   "positions": 59,
+   "ci95": [
+    0.7748,
+    0.9413
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.8199,
+   "correct": 214,
+   "positions": 261,
+   "ci95": [
+    0.7688,
+    0.8618
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.7179,
+   "correct": 56,
+   "positions": 78,
+   "ci95": [
+    0.6097,
+    0.8057
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.5,
+   "correct": 1,
+   "positions": 2,
+   "ci95": [
+    0.0945,
+    0.9055
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.8088,
+   "correct": 55,
+   "positions": 68,
+   "ci95": [
+    0.6999,
+    0.8847
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.8404,
+   "correct": 79,
+   "positions": 94,
+   "ci95": [
+    0.7533,
+    0.9008
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.8806,
+   "correct": 59,
+   "positions": 67,
+   "ci95": [
+    0.7817,
+    0.9382
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.7037,
+   "correct": 76,
+   "positions": 108,
+   "ci95": [
+    0.6118,
+    0.7816
+   ]
+  }
+ },
+ "search": {
+  "main": {
+   "accuracy": 0.9233,
+   "correct": 313,
+   "positions": 339,
+   "ci95": [
+    0.89,
+    0.9471
+   ]
+  },
+  "all": {
+   "accuracy": 0.9624,
+   "correct": 666,
+   "positions": 692,
+   "ci95": [
+    0.9455,
+    0.9742
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.8276,
+   "correct": 24,
+   "positions": 29,
+   "ci95": [
+    0.6545,
+    0.924
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.9041,
+   "correct": 66,
+   "positions": 73,
+   "ci95": [
+    0.815,
+    0.9528
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.8659,
+   "correct": 71,
+   "positions": 82,
+   "ci95": [
+    0.7755,
+    0.9234
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.9792,
+   "correct": 94,
+   "positions": 96,
+   "ci95": [
+    0.9272,
+    0.9943
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 0.9831,
+   "correct": 58,
+   "positions": 59,
+   "ci95": [
+    0.91,
+    0.997
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.9579,
+   "correct": 250,
+   "positions": 261,
+   "ci95": [
+    0.9261,
+    0.9763
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.8077,
+   "correct": 63,
+   "positions": 78,
+   "ci95": [
+    0.7066,
+    0.8798
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.5,
+   "correct": 1,
+   "positions": 2,
+   "ci95": [
+    0.0945,
+    0.9055
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.8824,
+   "correct": 60,
+   "positions": 68,
+   "ci95": [
+    0.7846,
+    0.9392
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.9681,
+   "correct": 91,
+   "positions": 94,
+   "ci95": [
+    0.9103,
+    0.9891
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.9403,
+   "correct": 63,
+   "positions": 67,
+   "ci95": [
+    0.8563,
+    0.9765
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.9074,
+   "correct": 98,
+   "positions": 108,
+   "ci95": [
+    0.8379,
+    0.9489
+   ]
+  }
+ }
+}

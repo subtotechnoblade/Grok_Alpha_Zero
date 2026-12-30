@@ -1,0 +1,318 @@
+{
+ "seed": 20261229,
+ "quick": false,
+ "passed": true,
+ "seconds": 2018.8,
+ "tests": [
+  {
+   "name": "reference win check vs game.check_win",
+   "checks": 42987,
+   "mismatches": 0
+  },
+  {
+   "name": "solver vs exhaustive array minimax (all 7 move values)",
+   "positions": 4489,
+   "mismatches": 0,
+   "by_ply": [
+    {
+     "ply": 41,
+     "positions": 249,
+     "mismatches": 0,
+     "seconds": 43.4
+    },
+    {
+     "ply": 40,
+     "positions": 273,
+     "mismatches": 0,
+     "seconds": 38.5
+    },
+    {
+     "ply": 39,
+     "positions": 292,
+     "mismatches": 0,
+     "seconds": 25.5
+    },
+    {
+     "ply": 38,
+     "positions": 295,
+     "mismatches": 0,
+     "seconds": 16.8
+    },
+    {
+     "ply": 37,
+     "positions": 300,
+     "mismatches": 0,
+     "seconds": 12.8
+    },
+    {
+     "ply": 36,
+     "positions": 300,
+     "mismatches": 0,
+     "seconds": 11.2
+    },
+    {
+     "ply": 35,
+     "positions": 300,
+     "mismatches": 0,
+     "seconds": 7.1
+    },
+    {
+     "ply": 34,
+     "positions": 300,
+     "mismatches": 0,
+     "seconds": 5.1
+    },
+    {
+     "ply": 33,
+     "positions": 300,
+     "mismatches": 0,
+     "seconds": 4.3
+    },
+    {
+     "ply": 32,
+     "positions": 300,
+     "mismatches": 0,
+     "seconds": 4.3
+    },
+    {
+     "ply": 31,
+     "positions": 300,
+     "mismatches": 0,
+     "seconds": 3.4
+    },
+    {
+     "ply": 30,
+     "positions": 300,
+     "mismatches": 0,
+     "seconds": 1.9
+    },
+    {
+     "ply": 29,
+     "positions": 120,
+     "mismatches": 0,
+     "seconds": 0.6
+    },
+    {
+     "ply": 28,
+     "positions": 120,
+     "mismatches": 0,
+     "seconds": 0.5
+    },
+    {
+     "ply": 27,
+     "positions": 120,
+     "mismatches": 0,
+     "seconds": 0.7
+    },
+    {
+     "ply": 26,
+     "positions": 120,
+     "mismatches": 0,
+     "seconds": 0.7
+    },
+    {
+     "ply": 25,
+     "positions": 120,
+     "mismatches": 0,
+     "seconds": 0.9
+    },
+    {
+     "ply": 24,
+     "positions": 120,
+     "mismatches": 0,
+     "seconds": 1.6
+    },
+    {
+     "ply": 23,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 0.9
+    },
+    {
+     "ply": 22,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 1.9
+    },
+    {
+     "ply": 21,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 1.3
+    },
+    {
+     "ply": 20,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 13.3
+    },
+    {
+     "ply": 18,
+     "positions": 20,
+     "mismatches": 0,
+     "seconds": 13.9
+    }
+   ]
+  },
+  {
+   "name": "solver vs older simple bitboard solver (all 7 move values)",
+   "positions": 640,
+   "mismatches": 0,
+   "by_ply": [
+    {
+     "ply": 24,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 0.2
+    },
+    {
+     "ply": 23,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 0.1
+    },
+    {
+     "ply": 22,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 0.1
+    },
+    {
+     "ply": 21,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 0.2
+    },
+    {
+     "ply": 20,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 0.6
+    },
+    {
+     "ply": 19,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 0.5
+    },
+    {
+     "ply": 18,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 2.5
+    },
+    {
+     "ply": 17,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 5.5
+    },
+    {
+     "ply": 16,
+     "positions": 60,
+     "mismatches": 0,
+     "seconds": 21.7
+    },
+    {
+     "ply": 15,
+     "positions": 30,
+     "mismatches": 0,
+     "seconds": 12.9
+    },
+    {
+     "ply": 14,
+     "positions": 30,
+     "mismatches": 0,
+     "seconds": 147.3
+    },
+    {
+     "ply": 13,
+     "positions": 30,
+     "mismatches": 0,
+     "seconds": 74.9
+    },
+    {
+     "ply": 12,
+     "positions": 10,
+     "mismatches": 0,
+     "seconds": 370.7
+    }
+   ]
+  },
+  {
+   "name": "position value == best move value, and mirror symmetry (second solver instance)",
+   "positions": 320,
+   "mismatches": 0,
+   "value_mismatches": 0,
+   "mirror_mismatches": 0
+  },
+  {
+   "name": "empty board first-move values vs known theory",
+   "expected": [
+    -1,
+    -1,
+    0,
+    1,
+    0,
+    -1,
+    -1
+   ],
+   "got": [
+    -1,
+    -1,
+    0,
+    1,
+    0,
+    -1,
+    -1
+   ],
+   "mismatches": 0,
+   "seconds": 589.0,
+   "nodes": 4020634944
+  }
+ ],
+ "timing_classify": [
+  {
+   "ply": 6,
+   "positions": 6,
+   "median_s": 4.454,
+   "max_s": 25.238,
+   "median_nodes": 41226777
+  },
+  {
+   "ply": 8,
+   "positions": 6,
+   "median_s": 0.338,
+   "max_s": 2.214,
+   "median_nodes": 2791086
+  },
+  {
+   "ply": 10,
+   "positions": 6,
+   "median_s": 0.013,
+   "max_s": 0.429,
+   "median_nodes": 112405
+  },
+  {
+   "ply": 12,
+   "positions": 6,
+   "median_s": 0.009,
+   "max_s": 0.072,
+   "median_nodes": 70121
+  },
+  {
+   "ply": 16,
+   "positions": 6,
+   "median_s": 0.007,
+   "max_s": 0.012,
+   "median_nodes": 53409
+  },
+  {
+   "ply": 20,
+   "positions": 6,
+   "median_s": 0.0,
+   "max_s": 0.001,
+   "median_nodes": 2320
+  }
+ ]
+}

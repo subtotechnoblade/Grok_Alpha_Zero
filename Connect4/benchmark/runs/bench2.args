@@ -1,0 +1,1 @@
+--set num_workers 32 --set max_sample_weight 32 --set create_new_root True --set use_tensorrt True --set initial_games_per_generation 10000 --set train_reuse 4 --opt carry_optimizer_state True

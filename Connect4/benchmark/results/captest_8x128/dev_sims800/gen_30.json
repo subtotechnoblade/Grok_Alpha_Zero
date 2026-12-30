@@ -1,0 +1,265 @@
+{
+ "model": "/home/dev/grok_runs/connect4_captest/bench3_8x128/Grok_Zero_Train/30/model.onnx",
+ "seconds": 183.5,
+ "sims": 800,
+ "workers": 16,
+ "seed": 20261229,
+ "network": {
+  "main": {
+   "accuracy": 0.8555,
+   "correct": 290,
+   "positions": 339,
+   "ci95": [
+    0.814,
+    0.8889
+   ]
+  },
+  "all": {
+   "accuracy": 0.9292,
+   "correct": 643,
+   "positions": 692,
+   "ci95": [
+    0.9076,
+    0.946
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.8966,
+   "correct": 26,
+   "positions": 29,
+   "ci95": [
+    0.7361,
+    0.9642
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.8082,
+   "correct": 59,
+   "positions": 73,
+   "ci95": [
+    0.7034,
+    0.8822
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.8293,
+   "correct": 68,
+   "positions": 82,
+   "ci95": [
+    0.7336,
+    0.8955
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.8542,
+   "correct": 82,
+   "positions": 96,
+   "ci95": [
+    0.77,
+    0.9111
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 0.9322,
+   "correct": 55,
+   "positions": 59,
+   "ci95": [
+    0.8382,
+    0.9733
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.8774,
+   "correct": 229,
+   "positions": 261,
+   "ci95": [
+    0.832,
+    0.9118
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.7821,
+   "correct": 61,
+   "positions": 78,
+   "ci95": [
+    0.6784,
+    0.8592
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.5,
+   "correct": 1,
+   "positions": 2,
+   "ci95": [
+    0.0945,
+    0.9055
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.9118,
+   "correct": 62,
+   "positions": 68,
+   "ci95": [
+    0.8206,
+    0.9589
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.8404,
+   "correct": 79,
+   "positions": 94,
+   "ci95": [
+    0.7533,
+    0.9008
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.8955,
+   "correct": 60,
+   "positions": 67,
+   "ci95": [
+    0.7997,
+    0.9485
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.8148,
+   "correct": 88,
+   "positions": 108,
+   "ci95": [
+    0.7312,
+    0.8768
+   ]
+  }
+ },
+ "search": {
+  "main": {
+   "accuracy": 0.9469,
+   "correct": 321,
+   "positions": 339,
+   "ci95": [
+    0.9176,
+    0.9662
+   ]
+  },
+  "all": {
+   "accuracy": 0.974,
+   "correct": 674,
+   "positions": 692,
+   "ci95": [
+    0.9593,
+    0.9835
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.8621,
+   "correct": 25,
+   "positions": 29,
+   "ci95": [
+    0.6944,
+    0.945
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.9178,
+   "correct": 67,
+   "positions": 73,
+   "ci95": [
+    0.8321,
+    0.9618
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.939,
+   "correct": 77,
+   "positions": 82,
+   "ci95": [
+    0.8651,
+    0.9737
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.9688,
+   "correct": 93,
+   "positions": 96,
+   "ci95": [
+    0.9121,
+    0.9893
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 1.0,
+   "correct": 59,
+   "positions": 59,
+   "ci95": [
+    0.9389,
+    1.0
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.9693,
+   "correct": 253,
+   "positions": 261,
+   "ci95": [
+    0.9407,
+    0.9844
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.8718,
+   "correct": 68,
+   "positions": 78,
+   "ci95": [
+    0.7798,
+    0.9288
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.5,
+   "correct": 1,
+   "positions": 2,
+   "ci95": [
+    0.0945,
+    0.9055
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.9118,
+   "correct": 62,
+   "positions": 68,
+   "ci95": [
+    0.8206,
+    0.9589
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.9681,
+   "correct": 91,
+   "positions": 94,
+   "ci95": [
+    0.9103,
+    0.9891
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.9701,
+   "correct": 65,
+   "positions": 67,
+   "ci95": [
+    0.8975,
+    0.9918
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.9444,
+   "correct": 102,
+   "positions": 108,
+   "ci95": [
+    0.8841,
+    0.9743
+   ]
+  }
+ }
+}

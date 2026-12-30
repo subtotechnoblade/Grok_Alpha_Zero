@@ -1,0 +1,265 @@
+{
+ "model": "/home/dev/grok_runs/connect4_bench3L/Grok_Zero_Train/33/model.onnx",
+ "seconds": 71.6,
+ "sims": 250,
+ "workers": 32,
+ "seed": 20261229,
+ "network": {
+  "main": {
+   "accuracy": 0.8525,
+   "correct": 289,
+   "positions": 339,
+   "ci95": [
+    0.8108,
+    0.8863
+   ]
+  },
+  "all": {
+   "accuracy": 0.9277,
+   "correct": 642,
+   "positions": 692,
+   "ci95": [
+    0.906,
+    0.9448
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.7931,
+   "correct": 23,
+   "positions": 29,
+   "ci95": [
+    0.6161,
+    0.9015
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.8082,
+   "correct": 59,
+   "positions": 73,
+   "ci95": [
+    0.7034,
+    0.8822
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.8293,
+   "correct": 68,
+   "positions": 82,
+   "ci95": [
+    0.7336,
+    0.8955
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.875,
+   "correct": 84,
+   "positions": 96,
+   "ci95": [
+    0.7941,
+    0.927
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 0.9322,
+   "correct": 55,
+   "positions": 59,
+   "ci95": [
+    0.8382,
+    0.9733
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.8774,
+   "correct": 229,
+   "positions": 261,
+   "ci95": [
+    0.832,
+    0.9118
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.7692,
+   "correct": 60,
+   "positions": 78,
+   "ci95": [
+    0.6644,
+    0.8487
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.5,
+   "correct": 1,
+   "positions": 2,
+   "ci95": [
+    0.0945,
+    0.9055
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.8971,
+   "correct": 61,
+   "positions": 68,
+   "ci95": [
+    0.8024,
+    0.9492
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.8617,
+   "correct": 81,
+   "positions": 94,
+   "ci95": [
+    0.7776,
+    0.9174
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.8507,
+   "correct": 57,
+   "positions": 67,
+   "ci95": [
+    0.7466,
+    0.9169
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.8241,
+   "correct": 89,
+   "positions": 108,
+   "ci95": [
+    0.7415,
+    0.8844
+   ]
+  }
+ },
+ "search": {
+  "main": {
+   "accuracy": 0.9351,
+   "correct": 317,
+   "positions": 339,
+   "ci95": [
+    0.9037,
+    0.9568
+   ]
+  },
+  "all": {
+   "accuracy": 0.9682,
+   "correct": 670,
+   "positions": 692,
+   "ci95": [
+    0.9523,
+    0.9789
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.7586,
+   "correct": 22,
+   "positions": 29,
+   "ci95": [
+    0.5789,
+    0.8778
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.9589,
+   "correct": 70,
+   "positions": 73,
+   "ci95": [
+    0.886,
+    0.9859
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.9024,
+   "correct": 74,
+   "positions": 82,
+   "ci95": [
+    0.8191,
+    0.9497
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.9583,
+   "correct": 92,
+   "positions": 96,
+   "ci95": [
+    0.8977,
+    0.9837
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 1.0,
+   "correct": 59,
+   "positions": 59,
+   "ci95": [
+    0.9389,
+    1.0
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.9579,
+   "correct": 250,
+   "positions": 261,
+   "ci95": [
+    0.9261,
+    0.9763
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.859,
+   "correct": 67,
+   "positions": 78,
+   "ci95": [
+    0.7649,
+    0.9194
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.5,
+   "correct": 1,
+   "positions": 2,
+   "ci95": [
+    0.0945,
+    0.9055
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.8824,
+   "correct": 60,
+   "positions": 68,
+   "ci95": [
+    0.7846,
+    0.9392
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.9894,
+   "correct": 93,
+   "positions": 94,
+   "ci95": [
+    0.9422,
+    0.9981
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.9403,
+   "correct": 63,
+   "positions": 67,
+   "ci95": [
+    0.8563,
+    0.9765
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.9259,
+   "correct": 100,
+   "positions": 108,
+   "ci95": [
+    0.8606,
+    0.962
+   ]
+  }
+ }
+}

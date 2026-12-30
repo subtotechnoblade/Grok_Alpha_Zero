@@ -1,0 +1,200 @@
+{"game": 0, "seed": 20261229, "moves": [3, 0, 4, 3, 5, 2, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 10, "seed": 20261239, "moves": [3, 3, 3, 5, 3, 2, 3, 5, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 11, "seed": 20261240, "moves": [3, 0, 4, 4, 5, 5, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 12, "seed": 20261241, "moves": [3, 0, 4, 0, 5, 3, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 9, "seed": 20261238, "moves": [3, 5, 5, 6, 2, 4, 1, 4, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 6, "seed": 20261235, "moves": [3, 4, 1, 6, 1, 3, 1, 6, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 4, "seed": 20261233, "moves": [3, 4, 1, 2, 1, 2, 1, 2, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 5, "seed": 20261234, "moves": [3, 4, 1, 0, 1, 3, 1, 6, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 8, "seed": 20261237, "moves": [3, 2, 5, 0, 5, 2, 5, 3, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 13, "seed": 20261242, "moves": [3, 4, 1, 5, 1, 3, 3, 6, 1, 4, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 2, "seed": 20261231, "moves": [3, 4, 1, 4, 1, 5, 1, 1, 0, 0, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 3, "seed": 20261232, "moves": [3, 5, 5, 3, 3, 3, 3, 0, 5, 4, 5, 0, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 7, "seed": 20261236, "moves": [3, 1, 1, 5, 3, 2, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 15, "seed": 20261244, "moves": [3, 6, 2, 0, 4, 2, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 1, "seed": 20261230, "moves": [3, 5, 5, 6, 2, 1, 1, 6, 5, 5, 6, 1, 6, 6, 3, 5, 3, 1, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 14, "seed": 20261243, "moves": [3, 4, 1, 0, 1, 1, 3, 0, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 18, "seed": 20261247, "moves": [3, 2, 5, 6, 5, 3, 5, 1, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 16, "seed": 20261245, "moves": [3, 4, 1, 3, 3, 3, 0, 5, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 17, "seed": 20261246, "moves": [3, 5, 5, 1, 3, 2, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 19, "seed": 20261248, "moves": [3, 2, 5, 1, 5, 4, 3, 0, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 20, "seed": 20261249, "moves": [3, 3, 3, 4, 3, 0, 3, 2, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 21, "seed": 20261250, "moves": [3, 3, 3, 0, 3, 3, 4, 1, 5, 3, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 22, "seed": 20261251, "moves": [3, 5, 5, 0, 3, 6, 3, 6, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 23, "seed": 20261252, "moves": [3, 4, 1, 5, 1, 6, 1, 4, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 25, "seed": 20261254, "moves": [3, 2, 5, 5, 6, 6, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 24, "seed": 20261253, "moves": [3, 3, 3, 6, 3, 2, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 29, "seed": 20261258, "moves": [3, 6, 2, 2, 1, 1, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 26, "seed": 20261255, "moves": [3, 6, 2, 4, 1, 6, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 27, "seed": 20261256, "moves": [3, 4, 1, 4, 1, 5, 1, 6, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 34, "seed": 20261263, "moves": [3, 6, 2, 3, 1, 1, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 30, "seed": 20261259, "moves": [3, 5, 5, 0, 3, 5, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 32, "seed": 20261261, "moves": [3, 1, 1, 5, 3, 1, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 37, "seed": 20261266, "moves": [3, 6, 2, 2, 1, 1, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 28, "seed": 20261257, "moves": [3, 4, 1, 6, 1, 0, 1, 1, 2, 6, 2, 6, 6, 2, 3, 5, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 31, "seed": 20261260, "moves": [3, 1, 1, 3, 3, 5, 3, 4, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 36, "seed": 20261265, "moves": [3, 2, 5, 6, 5, 2, 5, 6, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 35, "seed": 20261264, "moves": [3, 5, 5, 0, 3, 2, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 41, "seed": 20261270, "moves": [3, 0, 4, 3, 5, 1, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 39, "seed": 20261268, "moves": [3, 2, 5, 2, 5, 0, 5, 4, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 33, "seed": 20261262, "moves": [3, 2, 5, 5, 6, 4, 4, 1, 4, 6, 4, 3, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 40, "seed": 20261269, "moves": [3, 5, 5, 0, 3, 6, 3, 1, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 43, "seed": 20261272, "moves": [3, 3, 3, 0, 3, 1, 3, 6, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 38, "seed": 20261267, "moves": [3, 5, 5, 6, 2, 1, 1, 4, 3, 6, 3, 3, 2, 6, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1]}
+{"game": 45, "seed": 20261274, "moves": [3, 4, 1, 5, 1, 2, 3, 0, 2, 5, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 48, "seed": 20261277, "moves": [3, 2, 5, 2, 5, 0, 5, 6, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 42, "seed": 20261271, "moves": [3, 0, 4, 5, 5, 4, 4, 5, 4, 6, 4, 6, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 49, "seed": 20261278, "moves": [3, 3, 3, 2, 3, 6, 3, 1, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 50, "seed": 20261279, "moves": [3, 5, 5, 0, 3, 5, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 53, "seed": 20261282, "moves": [3, 0, 4, 6, 2, 6, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 54, "seed": 20261283, "moves": [3, 0, 4, 6, 2, 4, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 52, "seed": 20261281, "moves": [3, 1, 1, 0, 4, 4, 5, 2, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 55, "seed": 20261284, "moves": [3, 6, 2, 0, 4, 1, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 51, "seed": 20261280, "moves": [3, 2, 5, 3, 3, 0, 3, 0, 6, 2, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 47, "seed": 20261276, "moves": [3, 5, 5, 3, 3, 2, 3, 4, 3, 3, 2, 0, 2, 1, 2, 1, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 56, "seed": 20261285, "moves": [3, 0, 4, 4, 5, 3, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 44, "seed": 20261273, "moves": [3, 1, 1, 1, 3, 2, 3, 3, 4, 4, 4, 1, 4, 2, 2, 4, 3, 5, 2, 5, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 59, "seed": 20261288, "moves": [3, 0, 4, 3, 5, 2, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 60, "seed": 20261289, "moves": [3, 0, 4, 3, 5, 5, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 58, "seed": 20261287, "moves": [3, 3, 3, 1, 3, 2, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 61, "seed": 20261290, "moves": [3, 3, 3, 0, 3, 0, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 62, "seed": 20261291, "moves": [3, 2, 5, 6, 5, 2, 5, 3, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 64, "seed": 20261293, "moves": [3, 4, 1, 6, 1, 1, 3, 2, 2, 0, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 65, "seed": 20261294, "moves": [3, 1, 1, 1, 3, 2, 3, 3, 4, 3, 4, 3, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 57, "seed": 20261286, "moves": [3, 2, 5, 5, 6, 4, 4, 5, 5, 5, 2, 1, 2, 2, 3, 1, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 68, "seed": 20261297, "moves": [3, 5, 5, 6, 2, 0, 1, 1, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 46, "seed": 20261275, "moves": [3, 1, 1, 2, 3, 3, 3, 2, 2, 0, 3, 0, 6, 4, 4, 0, 0, 2, 2, 0, 6, 1, 5, 5, 5, 5, 2, 5, 6, 6, 0, 6, 1, 5, 1, 1, 6, 3, 4, 4], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 69, "seed": 20261298, "moves": [3, 4, 1, 5, 1, 1, 3, 5, 3, 6, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 67, "seed": 20261296, "moves": [3, 3, 3, 1, 3, 3, 1, 6, 2, 3, 5, 1, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 70, "seed": 20261299, "moves": [3, 1, 1, 5, 3, 2, 3, 3, 3, 0, 2, 6, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 75, "seed": 20261304, "moves": [3, 0, 4, 2, 5, 5, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 73, "seed": 20261302, "moves": [3, 2, 5, 1, 5, 2, 5, 1, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 77, "seed": 20261306, "moves": [3, 6, 2, 3, 1, 3, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 74, "seed": 20261303, "moves": [3, 2, 5, 3, 3, 2, 3, 1, 3, 1, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 76, "seed": 20261305, "moves": [3, 4, 1, 4, 1, 4, 4, 1, 0, 6, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 78, "seed": 20261307, "moves": [3, 0, 4, 2, 5, 1, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 81, "seed": 20261310, "moves": [3, 4, 1, 1, 0, 4, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 71, "seed": 20261300, "moves": [3, 3, 3, 3, 3, 2, 2, 0, 2, 4, 2, 4, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 83, "seed": 20261312, "moves": [3, 0, 4, 0, 5, 6, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 79, "seed": 20261308, "moves": [3, 3, 3, 2, 3, 5, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 80, "seed": 20261309, "moves": [3, 5, 5, 6, 2, 4, 1, 6, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 84, "seed": 20261313, "moves": [3, 0, 4, 2, 5, 1, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 82, "seed": 20261311, "moves": [3, 4, 1, 5, 1, 2, 3, 0, 2, 4, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 63, "seed": 20261292, "moves": [3, 1, 1, 2, 3, 3, 3, 2, 2, 0, 3, 0, 6, 4, 4, 6, 2, 2, 0, 2, 6, 6, 6, 6, 5, 5, 5, 5, 5, 0, 5, 0, 0, 3, 1, 1, 1, 1, 4, 4], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 66, "seed": 20261295, "moves": [3, 5, 5, 4, 3, 3, 3, 4, 4, 6, 3, 6, 6, 1, 4, 4, 1, 0, 1, 1, 1, 1, 6, 4, 0, 6, 0, 6, 5, 5, 3, 5, 5, 0, 0, 0, 2, 2, 2, 2], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 86, "seed": 20261315, "moves": [3, 1, 1, 4, 3, 6, 3, 6, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 89, "seed": 20261318, "moves": [3, 4, 1, 5, 1, 0, 1, 2, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 90, "seed": 20261319, "moves": [3, 2, 5, 1, 5, 4, 3, 5, 3, 1, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 91, "seed": 20261320, "moves": [3, 3, 3, 1, 3, 6, 3, 6, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 85, "seed": 20261314, "moves": [3, 3, 3, 3, 3, 2, 2, 4, 2, 0, 2, 5, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 92, "seed": 20261321, "moves": [3, 2, 5, 1, 5, 0, 4, 5, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 93, "seed": 20261322, "moves": [3, 2, 5, 3, 3, 3, 6, 1, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 72, "seed": 20261301, "moves": [3, 5, 5, 4, 3, 3, 3, 4, 4, 6, 3, 6, 6, 3, 5, 5, 5, 5, 0, 2, 2, 0, 0, 0, 1, 1, 1, 0, 1, 0, 6, 6, 6, 4, 4, 1, 4, 1, 2, 2], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 96, "seed": 20261325, "moves": [3, 2, 5, 2, 5, 2, 2, 6, 5, 1, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 98, "seed": 20261327, "moves": [3, 2, 5, 1, 5, 5, 3, 6, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 94, "seed": 20261323, "moves": [3, 2, 5, 3, 3, 4, 5, 1, 3, 3, 2, 6, 2, 0, 2, 4, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 100, "seed": 20261329, "moves": [3, 3, 3, 1, 3, 6, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 99, "seed": 20261328, "moves": [3, 1, 1, 0, 4, 2, 5, 6, 5, 1, 3, 1, 4, 0, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1]}
+{"game": 95, "seed": 20261324, "moves": [3, 2, 5, 4, 5, 4, 5, 5, 4, 6, 4, 0, 4, 0, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1]}
+{"game": 101, "seed": 20261330, "moves": [3, 3, 3, 6, 3, 3, 2, 2, 4, 1, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 87, "seed": 20261316, "moves": [3, 0, 4, 5, 5, 3, 3, 3, 3, 2, 5, 5, 0, 5, 6, 0, 0, 2, 2, 6, 2, 5, 2, 4, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 97, "seed": 20261326, "moves": [3, 3, 3, 2, 3, 4, 3, 3, 2, 5, 2, 4, 4, 2, 5, 0, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 104, "seed": 20261333, "moves": [3, 6, 2, 5, 1, 6, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 105, "seed": 20261334, "moves": [3, 0, 4, 1, 5, 5, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 109, "seed": 20261338, "moves": [3, 6, 2, 2, 1, 0, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 88, "seed": 20261317, "moves": [3, 1, 1, 2, 3, 3, 3, 2, 2, 0, 3, 0, 6, 4, 4, 2, 2, 0, 0, 0, 6, 2, 5, 5, 5, 5, 5, 0, 6, 6, 6, 6, 3, 5, 1, 1, 1, 1, 4, 4], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 102, "seed": 20261331, "moves": [3, 2, 5, 4, 5, 0, 3, 4, 3, 1, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 103, "seed": 20261332, "moves": [3, 5, 5, 0, 3, 5, 3, 2, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 107, "seed": 20261336, "moves": [3, 1, 1, 0, 4, 3, 5, 3, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 108, "seed": 20261337, "moves": [3, 4, 1, 6, 1, 0, 1, 5, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 110, "seed": 20261339, "moves": [3, 1, 1, 5, 3, 2, 3, 5, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 111, "seed": 20261340, "moves": [3, 5, 5, 2, 3, 4, 3, 5, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 114, "seed": 20261343, "moves": [3, 6, 2, 4, 1, 2, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 113, "seed": 20261342, "moves": [3, 4, 1, 6, 1, 3, 1, 0, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 118, "seed": 20261347, "moves": [3, 6, 2, 2, 1, 6, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 112, "seed": 20261341, "moves": [3, 4, 1, 4, 1, 1, 3, 2, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 117, "seed": 20261346, "moves": [3, 4, 1, 3, 3, 4, 0, 0, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 115, "seed": 20261344, "moves": [3, 3, 3, 0, 3, 1, 3, 3, 4, 2, 5, 1, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 123, "seed": 20261352, "moves": [3, 6, 2, 3, 1, 2, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 124, "seed": 20261353, "moves": [3, 0, 4, 1, 5, 6, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 116, "seed": 20261345, "moves": [3, 4, 1, 0, 1, 6, 1, 1, 2, 6, 2, 2, 3, 6, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1]}
+{"game": 121, "seed": 20261350, "moves": [3, 4, 1, 1, 0, 0, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 120, "seed": 20261349, "moves": [3, 2, 5, 4, 5, 6, 3, 0, 4, 4, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 122, "seed": 20261351, "moves": [3, 3, 3, 6, 3, 3, 2, 6, 1, 1, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 126, "seed": 20261355, "moves": [3, 0, 4, 6, 2, 5, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 106, "seed": 20261335, "moves": [3, 3, 3, 3, 3, 1, 1, 6, 1, 6, 1, 1, 2, 3, 4, 5, 5, 1, 5, 6, 6, 6, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 119, "seed": 20261348, "moves": [3, 1, 1, 5, 3, 3, 3, 1, 0, 3, 0, 4, 2, 1, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1]}
+{"game": 127, "seed": 20261356, "moves": [3, 0, 4, 4, 5, 2, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 128, "seed": 20261357, "moves": [3, 2, 5, 5, 6, 2, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 125, "seed": 20261354, "moves": [3, 2, 5, 4, 5, 3, 3, 6, 5, 6, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 130, "seed": 20261359, "moves": [3, 2, 5, 6, 5, 4, 3, 4, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 135, "seed": 20261364, "moves": [3, 1, 1, 4, 3, 2, 3, 6, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 136, "seed": 20261365, "moves": [3, 1, 1, 0, 4, 4, 5, 2, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 134, "seed": 20261363, "moves": [3, 5, 5, 2, 3, 0, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 132, "seed": 20261361, "moves": [3, 6, 2, 1, 1, 0, 3, 0, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 129, "seed": 20261358, "moves": [3, 3, 3, 3, 3, 2, 2, 1, 2, 4, 2, 2, 4, 6, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1]}
+{"game": 137, "seed": 20261366, "moves": [3, 2, 5, 1, 5, 0, 4, 2, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 133, "seed": 20261362, "moves": [3, 4, 1, 3, 3, 2, 1, 5, 3, 0, 3, 6, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 141, "seed": 20261370, "moves": [3, 0, 4, 0, 5, 1, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 142, "seed": 20261371, "moves": [3, 6, 2, 2, 1, 2, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 143, "seed": 20261372, "moves": [3, 0, 4, 4, 5, 5, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 139, "seed": 20261368, "moves": [3, 5, 5, 0, 3, 0, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 138, "seed": 20261367, "moves": [3, 5, 5, 2, 3, 3, 3, 3, 6, 4, 4, 1, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 146, "seed": 20261375, "moves": [3, 0, 4, 6, 2, 4, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 148, "seed": 20261377, "moves": [3, 6, 2, 0, 4, 4, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 144, "seed": 20261373, "moves": [3, 3, 3, 0, 3, 4, 3, 2, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 131, "seed": 20261360, "moves": [3, 1, 1, 3, 3, 6, 3, 5, 3, 3, 5, 4, 2, 6, 4, 1, 5, 4, 4, 4, 5, 0, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 140, "seed": 20261369, "moves": [3, 4, 1, 3, 3, 2, 1, 0, 1, 1, 4, 4, 4, 0, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1]}
+{"game": 147, "seed": 20261376, "moves": [3, 2, 5, 3, 3, 0, 3, 2, 6, 6, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 149, "seed": 20261378, "moves": [3, 5, 5, 2, 3, 4, 3, 1, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 150, "seed": 20261379, "moves": [3, 3, 3, 5, 3, 2, 3, 2, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 145, "seed": 20261374, "moves": [3, 5, 5, 3, 3, 4, 3, 3, 2, 2, 2, 1, 1, 2, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1]}
+{"game": 154, "seed": 20261383, "moves": [3, 2, 5, 5, 6, 0, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 156, "seed": 20261385, "moves": [3, 6, 2, 5, 1, 6, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 155, "seed": 20261384, "moves": [3, 2, 5, 5, 6, 2, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 157, "seed": 20261386, "moves": [3, 0, 4, 6, 2, 1, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 152, "seed": 20261381, "moves": [3, 2, 5, 2, 5, 5, 3, 2, 2, 0, 6, 2, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 161, "seed": 20261390, "moves": [3, 0, 4, 4, 5, 6, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 160, "seed": 20261389, "moves": [3, 0, 4, 2, 5, 0, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 163, "seed": 20261392, "moves": [3, 6, 2, 0, 4, 3, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 159, "seed": 20261388, "moves": [3, 4, 1, 0, 1, 5, 1, 6, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 151, "seed": 20261380, "moves": [3, 3, 3, 3, 3, 2, 2, 1, 2, 2, 5, 3, 6, 4, 4, 5, 4, 4, 5], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1, 1, 1]}
+{"game": 165, "seed": 20261394, "moves": [3, 3, 3, 6, 3, 6, 3, 6, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 167, "seed": 20261396, "moves": [3, 6, 2, 2, 1, 3, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 169, "seed": 20261398, "moves": [3, 0, 4, 3, 5, 2, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 168, "seed": 20261397, "moves": [3, 3, 3, 0, 3, 5, 3, 5, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 162, "seed": 20261391, "moves": [3, 6, 2, 1, 1, 3, 3, 6, 3, 6, 6, 1, 3, 2, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1, 1]}
+{"game": 166, "seed": 20261395, "moves": [3, 4, 1, 5, 1, 2, 3, 4, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 171, "seed": 20261400, "moves": [3, 2, 5, 5, 6, 3, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 172, "seed": 20261401, "moves": [3, 5, 5, 0, 3, 6, 3, 2, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 173, "seed": 20261402, "moves": [3, 5, 5, 1, 3, 6, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 175, "seed": 20261404, "moves": [3, 4, 1, 1, 0, 3, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 153, "seed": 20261382, "moves": [3, 1, 1, 2, 3, 3, 3, 2, 2, 0, 3, 0, 6, 4, 4, 3, 6, 0, 0, 2, 2, 0, 5, 5, 5, 5, 2, 0, 5, 5, 6, 6, 6, 1, 6, 1, 1, 1, 4, 4], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 180, "seed": 20261409, "moves": [3, 6, 2, 3, 1, 4, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 178, "seed": 20261407, "moves": [3, 2, 5, 5, 6, 1, 4], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 174, "seed": 20261403, "moves": [3, 6, 2, 1, 1, 2, 2, 0, 2, 1, 2, 4, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 179, "seed": 20261408, "moves": [3, 3, 3, 1, 3, 1, 3, 0, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 181, "seed": 20261410, "moves": [3, 3, 3, 4, 3, 4, 3, 2, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 158, "seed": 20261387, "moves": [3, 5, 5, 4, 3, 3, 3, 4, 4, 6, 3, 6, 6, 2, 2, 3, 5, 5, 5, 5, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 6, 6, 6, 0, 0, 4, 4, 4, 2, 2], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 183, "seed": 20261412, "moves": [3, 3, 3, 0, 3, 2, 3, 6, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 184, "seed": 20261413, "moves": [3, 1, 1, 4, 3, 1, 3, 5, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 182, "seed": 20261411, "moves": [3, 1, 1, 0, 4, 6, 5, 2, 3, 6, 2, 4, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 164, "seed": 20261393, "moves": [3, 5, 5, 4, 3, 3, 3, 4, 4, 6, 3, 6, 6, 2, 2, 3, 5, 5, 5, 5, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 6, 6, 6, 4, 4, 0, 4, 1, 2, 2], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 170, "seed": 20261399, "moves": [3, 1, 1, 2, 3, 3, 3, 2, 2, 0, 3, 0, 6, 4, 4, 0, 0, 2, 2, 0, 6, 3, 5, 5, 5, 5, 2, 1, 0, 1, 1, 1, 6, 6, 5, 6, 6, 5, 4, 4], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 185, "seed": 20261414, "moves": [3, 2, 5, 3, 3, 1, 3, 5, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 186, "seed": 20261415, "moves": [3, 1, 1, 1, 3, 2, 3, 5, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 176, "seed": 20261405, "moves": [3, 1, 1, 2, 3, 3, 3, 2, 2, 0, 3, 0, 6, 4, 4, 0, 0, 2, 2, 0, 6, 3, 5, 5, 5, 5, 2, 1, 0, 1, 1, 1, 6, 6, 5, 6, 6, 5, 4, 4], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 191, "seed": 20261420, "moves": [3, 0, 4, 2, 5, 1, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 189, "seed": 20261418, "moves": [3, 5, 5, 0, 3, 1, 3, 2, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 187, "seed": 20261416, "moves": [3, 5, 5, 6, 2, 1, 1, 1, 3, 0, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 190, "seed": 20261419, "moves": [3, 3, 3, 5, 3, 6, 3, 5, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 194, "seed": 20261423, "moves": [3, 1, 1, 4, 3, 0, 3, 2, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 177, "seed": 20261406, "moves": [3, 1, 1, 2, 3, 3, 3, 2, 2, 0, 3, 0, 6, 4, 4, 6, 2, 2, 0, 0, 0, 3, 2, 0, 5, 5, 6, 6, 6, 6, 5, 5, 5, 5, 1, 1, 1, 1, 4, 4], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 196, "seed": 20261425, "moves": [3, 0, 4, 4, 5, 1, 2], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 197, "seed": 20261426, "moves": [3, 6, 2, 6, 1, 1, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 198, "seed": 20261427, "moves": [3, 6, 2, 3, 1, 5, 0], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1]}
+{"game": 193, "seed": 20261422, "moves": [3, 5, 5, 3, 3, 0, 3, 1, 3, 4, 3], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1]}
+{"game": 192, "seed": 20261421, "moves": [3, 5, 5, 1, 3, 6, 3, 3, 4, 1, 4, 5, 6], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1, 1, 1]}
+{"game": 195, "seed": 20261424, "moves": [3, 4, 1, 6, 1, 4, 1, 5, 1], "winner": -1, "result": "win", "model_value_after_its_move": [1, 1, 1, 1]}
+{"game": 188, "seed": 20261417, "moves": [3, 5, 5, 4, 3, 3, 3, 4, 4, 6, 3, 6, 6, 0, 5, 5, 5, 0, 0, 1, 1, 3, 0, 0, 5, 0, 6, 6, 1, 6, 1, 1, 1, 4, 4, 4, 2, 2], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+{"game": 199, "seed": 20261428, "moves": [3, 5, 5, 4, 3, 3, 3, 4, 4, 6, 3, 6, 6, 1, 4, 4, 1, 0, 1, 1, 1, 4, 1, 2, 2, 0, 6, 6, 6, 3, 0, 0, 5, 5, 0, 5, 5, 0, 2, 2], "winner": 1, "result": "loss", "model_value_after_its_move": [1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}

@@ -1,0 +1,22 @@
+{
+ "model": "/home/dev/grok_runs/connect4_bench3L/Grok_Zero_Train/35/model.onnx",
+ "sims": 250,
+ "block": false,
+ "games": 200,
+ "win": 187,
+ "draw": 0,
+ "loss": 13,
+ "distinct_games": 188,
+ "mean_plies": 11.9,
+ "first_move": [
+  [
+   3,
+   200
+  ]
+ ],
+ "first_slip": {
+  "model move 3": 13,
+  "none": 187
+ },
+ "seconds": 509.9
+}

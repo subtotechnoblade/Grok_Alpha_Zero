@@ -1,0 +1,18 @@
+finished,stage,generation_folder,seconds
+2026-12-29 21:57:33,Create_onnx,0,6.5
+2026-12-29 21:59:17,cache_tensorrt,0,103.6
+2026-12-29 22:07:02,run_self_play,0,464.8
+2026-12-29 22:09:45,Train_NN,1,162.5
+2026-12-29 22:09:52,Create_onnx,1,6.8
+2026-12-29 22:11:34,cache_tensorrt,1,102.6
+2026-12-29 22:11:39,compute_speed,1,4.3
+2026-12-29 22:26:11,run_self_play,1,872.1
+2026-12-29 22:27:07,Train_NN,2,55.4
+2026-12-29 22:27:14,Create_onnx,2,7.3
+2026-12-29 22:27:26,cache_tensorrt,2,11.5
+2026-12-29 22:27:30,compute_speed,2,3.8
+2026-12-29 22:41:25,run_self_play,2,835.1
+2026-12-29 22:42:20,Train_NN,3,55.2
+2026-12-29 22:42:27,Create_onnx,3,6.8
+2026-12-29 22:42:37,cache_tensorrt,3,10.1
+2026-12-29 22:42:41,compute_speed,3,3.9

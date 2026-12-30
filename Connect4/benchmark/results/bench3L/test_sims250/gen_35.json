@@ -1,0 +1,265 @@
+{
+ "model": "/home/dev/grok_runs/connect4_bench3L/Grok_Zero_Train/35/model.onnx",
+ "seconds": 207.3,
+ "sims": 250,
+ "workers": 32,
+ "seed": 20261229,
+ "network": {
+  "main": {
+   "accuracy": 0.8588,
+   "correct": 2128,
+   "positions": 2478,
+   "ci95": [
+    0.8445,
+    0.8719
+   ]
+  },
+  "all": {
+   "accuracy": 0.9311,
+   "correct": 4728,
+   "positions": 5078,
+   "ci95": [
+    0.9238,
+    0.9377
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.7644,
+   "correct": 159,
+   "positions": 208,
+   "ci95": [
+    0.7023,
+    0.817
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.8395,
+   "correct": 523,
+   "positions": 623,
+   "ci95": [
+    0.8086,
+    0.8662
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.8623,
+   "correct": 476,
+   "positions": 552,
+   "ci95": [
+    0.8311,
+    0.8886
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.8718,
+   "correct": 510,
+   "positions": 585,
+   "ci95": [
+    0.8423,
+    0.8965
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 0.902,
+   "correct": 460,
+   "positions": 510,
+   "ci95": [
+    0.8731,
+    0.9248
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.873,
+   "correct": 1705,
+   "positions": 1953,
+   "ci95": [
+    0.8575,
+    0.8871
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.8057,
+   "correct": 423,
+   "positions": 525,
+   "ci95": [
+    0.7697,
+    0.8373
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.6818,
+   "correct": 15,
+   "positions": 22,
+   "ci95": [
+    0.4732,
+    0.8364
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.869,
+   "correct": 491,
+   "positions": 565,
+   "ci95": [
+    0.8387,
+    0.8944
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.8597,
+   "correct": 625,
+   "positions": 727,
+   "ci95": [
+    0.8326,
+    0.8831
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.8753,
+   "correct": 435,
+   "positions": 497,
+   "ci95": [
+    0.8433,
+    0.9015
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.8426,
+   "correct": 562,
+   "positions": 667,
+   "ci95": [
+    0.813,
+    0.8682
+   ]
+  }
+ },
+ "search": {
+  "main": {
+   "accuracy": 0.952,
+   "correct": 2359,
+   "positions": 2478,
+   "ci95": [
+    0.9428,
+    0.9597
+   ]
+  },
+  "all": {
+   "accuracy": 0.9766,
+   "correct": 4959,
+   "positions": 5078,
+   "ci95": [
+    0.972,
+    0.9804
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.8606,
+   "correct": 179,
+   "positions": 208,
+   "ci95": [
+    0.8069,
+    0.9011
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.931,
+   "correct": 580,
+   "positions": 623,
+   "ci95": [
+    0.9083,
+    0.9484
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.9475,
+   "correct": 523,
+   "positions": 552,
+   "ci95": [
+    0.9256,
+    0.9632
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.9726,
+   "correct": 569,
+   "positions": 585,
+   "ci95": [
+    0.956,
+    0.9831
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 0.9961,
+   "correct": 508,
+   "positions": 510,
+   "ci95": [
+    0.9858,
+    0.9989
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.9667,
+   "correct": 1888,
+   "positions": 1953,
+   "ci95": [
+    0.9578,
+    0.9738
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.8971,
+   "correct": 471,
+   "positions": 525,
+   "ci95": [
+    0.8682,
+    0.9203
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.8182,
+   "correct": 18,
+   "positions": 22,
+   "ci95": [
+    0.6148,
+    0.9269
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.9345,
+   "correct": 528,
+   "positions": 565,
+   "ci95": [
+    0.911,
+    0.9521
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.9752,
+   "correct": 709,
+   "positions": 727,
+   "ci95": [
+    0.9612,
+    0.9843
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.9517,
+   "correct": 473,
+   "positions": 497,
+   "ci95": [
+    0.9292,
+    0.9673
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.946,
+   "correct": 631,
+   "positions": 667,
+   "ci95": [
+    0.9262,
+    0.9608
+   ]
+  }
+ }
+}

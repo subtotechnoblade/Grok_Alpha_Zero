@@ -1,0 +1,192 @@
+diff --git a/Config.py b/Config.py
+index 6701cb7..54e3ebd 100644
+--- a/Config.py
++++ b/Config.py
+@@ -330,14 +330,21 @@ class TrainConfig(ConfigBase):
+         "Value gap that escalates. Absolute, so escalation fades as the value head improves."),
+         check=_non_negative)
+     cheap_policy_targets = Param(False, help=(
+-        "Also record cheap positions, with a completed-Q policy target (softmax(log prior + sigma(completed Q))) "
++        "Also record cheap positions, with a completed-Q policy target (softmax(log prior + m * completed Q)) "
+         "instead of visit counts, at sample weight cheap_target_weight."))
+     cheap_target_weight = Param(0.25, help="Sample weight of a cheap position's targets.", check=_non_negative)
+     cheap_policy_scale = Param(1.0, help=(
+         "Extra factor on a cheap position's policy loss only, applied in training (cheap rows are the ones stored at "
+         "cheap_target_weight). 0 = the policy learns from full searches only, the value still uses every position."),
+         check=_non_negative)
+-    completed_q_scale = Param(0.1, help="c_scale in sigma(q) = (50 + max visits) * c_scale * q.", check=_positive)
++    completed_q_base = Param(1.25, help=(
++        "The completed-Q target is softmax(log prior + m * Q) with Q in [0, 1] and "
++        "m = completed_q_base * root visits ** completed_q_power."), check=_positive)
++    completed_q_power = Param(0.4, help="See completed_q_base. 0 = the same sharpness at every search size.",
++                              check=_non_negative)
++    full_completed_q = Param(False, help=(
++        "Full searches also record the completed-Q policy target instead of pruned visit counts. Root noise and "
++        "forced playouts still steer the search."))
+     surprise_weighting = Param(False, help=(
+         "KataGo policy surprise weighting: a recorded full search gets weight 0.5 + 0.5 * KL(target || prior) / "
+         "mean KL over that game's full searches, so weights still average 1."))
+@@ -392,6 +399,11 @@ class TrainConfig(ConfigBase):
+     train_batch_size = Param(1024, help="Samples per training batch.",
+                              check=_positive)
+     test_batch_size = Param(None, help="None = use train_batch_size.")
++    train_reuse = Param(None, help=(
++        "Gradient sample visits per newly searched position (stored symmetries count as one position). "
++        "Each generation trains reuse * new positions / train_batch_size steps on batches drawn uniformly "
++        "from the window, instead of train_epochs passes. AlphaZero ran at about 1-2. None = epochs."),
++        check=lambda v: None if v is None or v > 0 else "must be > 0 or None")
+ 
+     # ---- fresh retrains ----
+     regrow_network = Param(False, help=(
+diff --git a/Dataloader.py b/Dataloader.py
+index 330b61f..33e12aa 100644
+--- a/Dataloader.py
++++ b/Dataloader.py
+@@ -132,6 +132,7 @@ class Create_Train_Test_Split:
+         self.value_width = value_width
+         self.opponent_policy = opponent_policy
+         self.packed_shape = None
++        self.new_positions = None
+         np.random.seed()
+ 
+         gen_dirs = [path for path in glob(self.parent_path + "/*") if Path(path).name.isdigit()]
+@@ -200,6 +201,8 @@ class Create_Train_Test_Split:
+                         datasets.append((dataset_id, side, n))
+                         rows[side] += n
+                 plan.append((file_path, generation, datasets))
++                if self.new_positions is None:
++                    self.new_positions = sum(n for _, side, n in datasets if side == "train") / augmentations
+ 
+             train_percent = max(train_percent - self.train_decay, 0.0)
+             test_percent = max(test_percent - self.test_decay, 0.0)
+@@ -322,9 +325,10 @@ class Create_Train_Test_Split:
+ class Dataloader(tf.keras.utils.PyDataset):
+     def __init__(self, states, policies, values, batch_size, weights=None, aux_heads=False,
+                  soft_policy_temperature=None, opponent_policy=False, value_width=1, input_dtype=None,
+-                 moves_left=False, packed_shape=None, state_dtype=None, *args, **kwargs):
++                 moves_left=False, packed_shape=None, state_dtype=None, steps=None, *args, **kwargs):
+         super().__init__(*args, **kwargs)
+         np.random.seed()
++        self.steps = steps
+         self.aux_heads = aux_heads
+         self.moves_left = moves_left
+         self.opponent_policy = opponent_policy
+@@ -348,6 +352,9 @@ class Dataloader(tf.keras.utils.PyDataset):
+ 
+     def on_epoch_end(self):
+         np.random.seed()
++        if self.steps:
++            self.batch_indexes = [*np.random.randint(0, self.num_samples, (self.steps, self.batch_size))]
++            return
+         self.indexes = np.random.permutation(self.num_samples)
+ 
+         num_samples = len(self.indexes)
+@@ -413,7 +420,8 @@ def Create_Dataset(folder_path,
+                    input_dtype=None,
+                    moves_left_scale=None,
+                    cheap_policy_scale=1.0,
+-                   cheap_target_weight=0.25):
++                   cheap_target_weight=0.25,
++                   train_reuse=None):
+     splitter = Create_Train_Test_Split(
+         folder_path,
+         num_previous_generations,
+@@ -436,8 +444,13 @@ def Create_Dataset(folder_path,
+                   opponent_policy=opponent_policy, value_width=value_width, input_dtype=input_dtype,
+                   moves_left=bool(moves_left_scale), packed_shape=splitter.packed_shape,
+                   state_dtype=splitter.state_dtype)
++    steps = None
++    if train_reuse:
++        steps = max(1, round(train_reuse * splitter.new_positions / train_batch_size))
++        print(f"train_reuse {train_reuse}: {steps} steps of {train_batch_size} for "
++              f"{splitter.new_positions:.0f} new positions, window of {len(train_states)} rows")
+     train_dataloader = Dataloader(train_states, train_policies, train_values, train_batch_size,
+-                                  weights=train_weights, **common)
++                                  weights=train_weights, steps=steps, **common)
+     test_dataloader = Dataloader(test_states, test_policies, test_values,
+                                  train_batch_size if test_batch_size is None else test_batch_size,
+                                  weights=test_weights, **common)
+diff --git a/Playout_Cap.py b/Playout_Cap.py
+index 291d3fe..5d651f1 100644
+--- a/Playout_Cap.py
++++ b/Playout_Cap.py
+@@ -43,8 +43,9 @@ def policy_surprise(child_visits, child_priors):
+     return float(np.sum(pi[seen] * np.log(pi[seen] / priors[seen])))
+ 
+ 
+-def completed_q_policy(child_visits, child_values, child_priors, net_value, c_visit=50.0, c_scale=0.1):
+-    """Gumbel MuZero's improved policy softmax(log prior + sigma(completed Q)), from any search tree's root stats.
++def completed_q_policy(child_visits, child_values, child_priors, net_value, base=1.25, power=0.4):
++    """Gumbel MuZero's improved policy softmax(log prior + m * completed Q), from any search tree's root stats, with
++    m = base * root visits ** power.
+     Unvisited moves get v_mix, the prior-weighted mean of the visited Q values mixed with the network value.
+     Q is mapped from [-1, 1] to [0, 1] on a fixed scale, so a lost position's near-equal Qs give a near-prior target."""
+     visits = np.asarray(child_visits, dtype=np.float64)
+@@ -57,7 +58,7 @@ def completed_q_policy(child_visits, child_values, child_priors, net_value, c_vi
+     weighted_q = (priors[seen] * q[seen]).sum() / priors[seen].sum() if seen.any() else 0.0
+     v_mix = (float(net_value) + weighted_q * total) / (total + 1)
+     completed = (np.clip(np.where(seen, q, v_mix), -1.0, 1.0) + 1.0) / 2.0
+-    logits = np.log(priors) + (c_visit + visits.max()) * c_scale * completed
++    logits = np.log(priors) + base * total ** power * completed
+     logits -= logits.max()
+     with np.errstate(under="ignore"):
+         policy = np.exp(logits)
+diff --git a/Self_Play.py b/Self_Play.py
+index 79ad75a..0801f05 100644
+--- a/Self_Play.py
++++ b/Self_Play.py
+@@ -49,6 +49,10 @@ class Self_Play:
+         self.use_cap = self.cap.enabled and generation > 0 and not train_config["use_gumbel"]
+         self.record_cheap = self.use_cap and bool(train_config.get("cheap_policy_targets", False))
+         self.surprise_weighting = bool(train_config.get("surprise_weighting", False)) and not train_config["use_gumbel"]
++        self.full_completed_q = (bool(train_config.get("full_completed_q", False)) and generation > 0
++                                 and not train_config["use_gumbel"])
++        self.completed_q = dict(base=train_config.get("completed_q_base", 1.25),
++                                power=train_config.get("completed_q_power", 0.4))
+ 
+         leaves_per_batch = 1 if train_config["use_gumbel"] else self.train_config.get("leaves_per_batch", 1)
+         self.cycles = self.train_config["MCTS_iteration_limit"] // leaves_per_batch
+@@ -159,12 +163,18 @@ class Self_Play:
+                 if kind is None:
+                     root = self.mcts.root
+                     policy = completed_q_policy(root.child_visits, root.child_values, self.mcts.root_priors(), net_value,
+-                                                c_scale=self.train_config.get("completed_q_scale", 0.1))
++                                                **self.completed_q)
+                     improved_policy = self.game.compute_policy_improvement(zip(self._root_actions(), policy))
+                     sample_weights.append(self.train_config.get("cheap_target_weight", 0.25))
+                     surprises.append(np.nan)
+                 else:
+-                    improved_policy = self.game.compute_policy_improvement(map(lambda x: x[:2], action_probs)) # This takes the first and seconds element of which is the [action, prob]
++                    if self.full_completed_q:
++                        root = self.mcts.root
++                        policy = completed_q_policy(root.child_visits, root.child_values, self.mcts.root_priors(),
++                                                    self.mcts.root_value(), **self.completed_q)
++                        improved_policy = self.game.compute_policy_improvement(zip(self._root_actions(), policy))
++                    else:
++                        improved_policy = self.game.compute_policy_improvement(map(lambda x: x[:2], action_probs)) # This takes the first and seconds element of which is the [action, prob]
+                     sample_weights.append(1.0)
+                     if self.surprise_weighting:
+                         root = self.mcts.root
+diff --git a/pipeline.py b/pipeline.py
+index d6bf861..d18eaae 100644
+--- a/pipeline.py
++++ b/pipeline.py
+@@ -303,6 +303,8 @@ def Train_NN(game_class, build_model_fn, configs, generation, folder_path, save_
+     else:
+         model.load_weights(f"{folder_path}/model.weights.h5")
+         learning_rate = lr_at(generation)
++        if train_config.get("train_reuse"):
++            configs = (configs[0], train_config, {**optimizer_config, "train_epochs": 1})
+ 
+     print(f"Started training for generation: {generation} using lr = {learning_rate}!")
+     train_dataloader, test_dataloader = Create_Dataset(str(Path(folder_path).parent),
+@@ -320,7 +322,8 @@ def Train_NN(game_class, build_model_fn, configs, generation, folder_path, save_
+                                                        moves_left_scale=train_config.get("moves_left_scale", 50.0)
+                                                        if train_config.get("moves_left_head", False) else None,
+                                                        cheap_policy_scale=train_config.get("cheap_policy_scale", 1.0),
+-                                                       cheap_target_weight=train_config.get("cheap_target_weight", 0.25))
++                                                       cheap_target_weight=train_config.get("cheap_target_weight", 0.25),
++                                                       train_reuse=None if retrain else train_config.get("train_reuse"))
+     carry = optimizer_config.get("carry_optimizer_state", False)
+     model = train(train_dataloader, test_dataloader, model, learning_rate, configs,
+                   run_dir=Path(run_dir).as_posix(),

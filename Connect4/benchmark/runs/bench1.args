@@ -1,0 +1,1 @@
+--set num_workers 32 --set max_sample_weight 32 --set create_new_root True --set use_tensorrt True

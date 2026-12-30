@@ -1,0 +1,224 @@
+{
+ "written": "2026-12-29",
+ "metric": "share of positions where the chosen move keeps the best achievable result (win/draw/loss) according to an exact solver; not fastest-win",
+ "final_model": {
+  "run": "bench3L",
+  "generation": 35,
+  "network": "8 residual blocks x 128 filters",
+  "path": "/home/dev/grok_runs/connect4_bench3L/Grok_Zero_Train/35/model.onnx",
+  "how": "bench3 (4x64, generations 0-30 of self play) -> 8x128 trained from scratch on bench3 games 1-29 -> 5 more generations of self play (bench3L)"
+ },
+ "test_set": {
+  "file": "Connect4/benchmark/testset/test.jsonl",
+  "sha256": {
+   "test.jsonl": "6a412f9f9ee7468ce25e09d97189d902b42cdf172399161b679356fea7fa39df",
+   "dev.jsonl": "03b5a9f7118ca373119c707a4fdfa5ec9c0626aabed28ecb16ebc9b8ad4957e1"
+  },
+  "positions": 5078,
+  "main_positions": 2478,
+  "main_definition": "at least one legal move is wrong",
+  "looked_at": "one scoring session after all choices were made: bench3L generations 30 and 35, plus the baselines"
+ },
+ "test_results_250_sims": {
+  "network_only_main": {
+   "accuracy": 0.8588,
+   "correct": 2128,
+   "positions": 2478,
+   "ci95": [
+    0.8445,
+    0.8719
+   ]
+  },
+  "search_main": {
+   "accuracy": 0.952,
+   "correct": 2359,
+   "positions": 2478,
+   "ci95": [
+    0.9428,
+    0.9597
+   ]
+  },
+  "network_only_all": {
+   "accuracy": 0.9311,
+   "correct": 4728,
+   "positions": 5078,
+   "ci95": [
+    0.9238,
+    0.9377
+   ]
+  },
+  "search_all": {
+   "accuracy": 0.9766,
+   "correct": 4959,
+   "positions": 5078,
+   "ci95": [
+    0.972,
+    0.9804
+   ]
+  },
+  "search_by_ply": {
+   "0_7": 0.8606,
+   "8_15": 0.931,
+   "16_23": 0.9475,
+   "24_31": 0.9726,
+   "32_41": 0.9961
+  },
+  "search_winning_positions": 0.9667,
+  "search_drawn_positions": 0.8971
+ },
+ "baselines_test": {
+  "random_move_main": 0.4106,
+  "random_move_all": 0.7124,
+  "no_network_search_250_sims_main": [
+   0.8152,
+   0.8273,
+   0.8172
+  ]
+ },
+ "vs_solver_as_first_player_200_games": {
+  "solver_random_among_equal_moves": {
+   "win": 187,
+   "draw": 0,
+   "loss": 13,
+   "distinct_games": 188,
+   "mean_plies": 11.9,
+   "first_slip": {
+    "model move 3": 13,
+    "none": 187
+   }
+  },
+  "solver_also_blocks_immediate_wins": {
+   "win": 187,
+   "draw": 0,
+   "loss": 13,
+   "distinct_games": 192,
+   "mean_plies": 20.3,
+   "first_slip": {
+    "model move 3": 13,
+    "none": 187
+   }
+  }
+ },
+ "dev_curve_250_sims_main_339_positions": [
+  {
+   "run": "bench3",
+   "generation": 1,
+   "network": 0.7168,
+   "search": 0.8938
+  },
+  {
+   "run": "bench3",
+   "generation": 5,
+   "network": 0.7965,
+   "search": 0.9233
+  },
+  {
+   "run": "bench3",
+   "generation": 10,
+   "network": 0.8024,
+   "search": 0.9056
+  },
+  {
+   "run": "bench3",
+   "generation": 15,
+   "network": 0.8466,
+   "search": 0.941
+  },
+  {
+   "run": "bench3",
+   "generation": 20,
+   "network": 0.8289,
+   "search": 0.9499
+  },
+  {
+   "run": "bench3",
+   "generation": 25,
+   "network": 0.8378,
+   "search": 0.944
+  },
+  {
+   "run": "bench3",
+   "generation": 30,
+   "network": 0.8289,
+   "search": 0.9381
+  },
+  {
+   "run": "bench3L",
+   "generation": 30,
+   "network": 0.8555,
+   "search": 0.9381
+  },
+  {
+   "run": "bench3L",
+   "generation": 31,
+   "network": 0.8466,
+   "search": 0.9351
+  },
+  {
+   "run": "bench3L",
+   "generation": 32,
+   "network": 0.8614,
+   "search": 0.9381
+  },
+  {
+   "run": "bench3L",
+   "generation": 33,
+   "network": 0.8525,
+   "search": 0.9351
+  },
+  {
+   "run": "bench3L",
+   "generation": 34,
+   "network": 0.8525,
+   "search": 0.9381
+  },
+  {
+   "run": "bench3L",
+   "generation": 35,
+   "network": 0.8614,
+   "search": 0.944
+  }
+ ],
+ "wall_time_minutes": {
+  "bench3_30_generations": 101.9,
+  "8x128_retrain": 6.7,
+  "bench3L_5_generations": 20.6
+ },
+ "hardware": {
+  "cpu": "AMD Ryzen 5 7640U w/ Radeon 760M Graphics",
+  "logical_cpus": "12",
+  "memory": "8131212 kB",
+  "gpu": "NVIDIA GeForce RTX 2060, 621.14, 6144 MiB, 144.50 W",
+  "os": "Linux 6.18.33.2-microsoft-standard-WSL2"
+ },
+ "versions": {
+  "python": "3.11.11",
+  "numpy": "1.26.4",
+  "numba": "0.61.0",
+  "tensorflow": "2.18.0",
+  "onnxruntime-gpu": "1.20.1",
+  "h5py": "3.12.1"
+ },
+ "git_head": "3d65285834fad32a91e24fd8ed559c7f05e69ae3",
+ "seeds": {
+  "self_play_and_training": "not seeded: each worker calls np.random.seed() from OS entropy, so a rerun gives a different run",
+  "test_set_and_scoring": "fixed, see testset/meta.json and the score.py --seed default"
+ },
+ "stopping": "planned as a fixed 30 generations; changed during the work to dev-set checkpoints. bench3 ran its 30, the 8x128 continuation ran 5 by decision. A larger run (bench4) was stopped at generation 2 for noise reasons and is not part of the result.",
+ "selection": "all choices (recipe, network size, sims) were made on the separate dev set; the reported model is the last generation, not the best-scoring one",
+ "known_limits": [
+  "one unseeded training run, not repeated",
+  "per-generation curve is on the dev set (339 positions); only generations 30 and 35 of bench3L were scored on the test set",
+  "the solver is weak (win/draw/loss): in a lost position it plays any move, so the vs-solver wins say the model keeps its first-player win, not that it beats strong resistance",
+  "below published results (Oracle Developers series: 98.8% network / 99.8% search on an easier set with about 60x the search compute)"
+ ],
+ "authorship": "benchmark code in Connect4/benchmark (solver, test-set builder, scoring, launchers) was written by an AI assistant under Brian's direction; the AlphaZero framework being measured is Brian's",
+ "raw": [
+  "bench3L/test_sims250/gen_35.csv",
+  "bench3L/test_sims250/no_network_search_*.csv",
+  "bench3L/vs_solver_*.jsonl",
+  "bench3L/run_record.json",
+  "bench3/run_record.json",
+  "solver_validation.json"
+ ]
+}

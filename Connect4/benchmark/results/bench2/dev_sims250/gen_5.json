@@ -1,0 +1,265 @@
+{
+ "model": "/home/dev/grok_runs/connect4_bench2/Grok_Zero_Train/5/model.onnx",
+ "seconds": 99.6,
+ "sims": 250,
+ "workers": 8,
+ "seed": 20261229,
+ "network": {
+  "main": {
+   "accuracy": 0.7994,
+   "correct": 271,
+   "positions": 339,
+   "ci95": [
+    0.7535,
+    0.8386
+   ]
+  },
+  "all": {
+   "accuracy": 0.9017,
+   "correct": 624,
+   "positions": 692,
+   "ci95": [
+    0.8773,
+    0.9217
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.7586,
+   "correct": 22,
+   "positions": 29,
+   "ci95": [
+    0.5789,
+    0.8778
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.7945,
+   "correct": 58,
+   "positions": 73,
+   "ci95": [
+    0.6883,
+    0.8713
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.7195,
+   "correct": 59,
+   "positions": 82,
+   "ci95": [
+    0.6141,
+    0.8052
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.8542,
+   "correct": 82,
+   "positions": 96,
+   "ci95": [
+    0.77,
+    0.9111
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 0.8475,
+   "correct": 50,
+   "positions": 59,
+   "ci95": [
+    0.7348,
+    0.9176
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.8161,
+   "correct": 213,
+   "positions": 261,
+   "ci95": [
+    0.7646,
+    0.8584
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.7436,
+   "correct": 58,
+   "positions": 78,
+   "ci95": [
+    0.6369,
+    0.8274
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.5,
+   "correct": 1,
+   "positions": 2,
+   "ci95": [
+    0.0945,
+    0.9055
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.75,
+   "correct": 51,
+   "positions": 68,
+   "ci95": [
+    0.6356,
+    0.8377
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.8617,
+   "correct": 81,
+   "positions": 94,
+   "ci95": [
+    0.7776,
+    0.9174
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.8358,
+   "correct": 56,
+   "positions": 67,
+   "ci95": [
+    0.7294,
+    0.9058
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.7593,
+   "correct": 82,
+   "positions": 108,
+   "ci95": [
+    0.6706,
+    0.8301
+   ]
+  }
+ },
+ "search": {
+  "main": {
+   "accuracy": 0.9056,
+   "correct": 307,
+   "positions": 339,
+   "ci95": [
+    0.8698,
+    0.9323
+   ]
+  },
+  "all": {
+   "accuracy": 0.9538,
+   "correct": 660,
+   "positions": 692,
+   "ci95": [
+    0.9354,
+    0.9671
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.7586,
+   "correct": 22,
+   "positions": 29,
+   "ci95": [
+    0.5789,
+    0.8778
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.8493,
+   "correct": 62,
+   "positions": 73,
+   "ci95": [
+    0.75,
+    0.9137
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.8902,
+   "correct": 73,
+   "positions": 82,
+   "ci95": [
+    0.8044,
+    0.9412
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.9479,
+   "correct": 91,
+   "positions": 96,
+   "ci95": [
+    0.8838,
+    0.9776
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 1.0,
+   "correct": 59,
+   "positions": 59,
+   "ci95": [
+    0.9389,
+    1.0
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.931,
+   "correct": 243,
+   "positions": 261,
+   "ci95": [
+    0.8936,
+    0.9559
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.8205,
+   "correct": 64,
+   "positions": 78,
+   "ci95": [
+    0.721,
+    0.89
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.5,
+   "correct": 1,
+   "positions": 2,
+   "ci95": [
+    0.0945,
+    0.9055
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.8676,
+   "correct": 59,
+   "positions": 68,
+   "ci95": [
+    0.7672,
+    0.9288
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.9362,
+   "correct": 88,
+   "positions": 94,
+   "ci95": [
+    0.8677,
+    0.9704
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.9254,
+   "correct": 62,
+   "positions": 67,
+   "ci95": [
+    0.8369,
+    0.9677
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.8981,
+   "correct": 97,
+   "positions": 108,
+   "ci95": [
+    0.8268,
+    0.9422
+   ]
+  }
+ }
+}

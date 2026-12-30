@@ -1,0 +1,211 @@
+{
+ "starts": [
+  "2026-12-29 21:20:20 -0500",
+  "2026-12-29 21:44:18 -0500"
+ ],
+ "run_dir": "/home/dev/grok_runs/connect4_bench3L/Grok_Zero_Train",
+ "generations": 35,
+ "overrides_to_Connect4_config": {
+  "total_generations": 35,
+  "num_workers": 48,
+  "max_sample_weight": 32,
+  "create_new_root": true,
+  "use_tensorrt": true,
+  "initial_games_per_generation": 10000,
+  "train_reuse": 4,
+  "num_explore_actions_first": 8,
+  "num_explore_actions_second": 8,
+  "explore_q_margin": 0.15,
+  "q_weight": 0.5,
+  "regrow_network": true,
+  "network_schedule": [
+   [
+    8,
+    30
+   ]
+  ]
+ },
+ "overrides_to_optimizer_config": {
+  "carry_optimizer_state": true
+ },
+ "overrides_to_build_config": {
+  "num_filters": 128
+ },
+ "stopping_rule": "35 generations unless the dev set shows no gain between checkpoints; the last network is the one reported",
+ "hardware": {
+  "cpu": "AMD Ryzen 5 7640U w/ Radeon 760M Graphics",
+  "logical_cpus": "12",
+  "memory": "8131212 kB",
+  "gpu": "NVIDIA GeForce RTX 2060, 621.14, 6144 MiB, 144.50 W",
+  "os": "Linux 6.18.33.2-microsoft-standard-WSL2"
+ },
+ "versions": {
+  "python": "3.11.11",
+  "numpy": "1.26.4",
+  "numba": "0.61.0",
+  "tensorflow": "2.18.0",
+  "onnxruntime-gpu": "1.20.1",
+  "h5py": "3.12.1"
+ },
+ "git": {
+  "head": "3d65285834fad32a91e24fd8ed559c7f05e69ae3",
+  "branch": "main",
+  "status": [
+   "M Config.py",
+   " M Dataloader.py",
+   " M Playout_Cap.py",
+   " M Self_Play.py",
+   " M pipeline.py",
+   "?? Connect4/Grok_Zero_Train",
+   "?? Connect4/benchmark/",
+   "?? Gomoku/Grok_Zero_Train",
+   "?? Gomoku/target_quality.py"
+  ],
+  "uncommitted_patch": "uncommitted.patch",
+  "benchmark_files_sha256": {
+   "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "build_testset.py": "036c7c865433c60a87cfa1136b4ff5a978e9660bac1f0d8d983c9720aee3aea2",
+   "capacity_test.py": "8d834f99e336475382446ba8ca8b41649bc8ece70e7211cfd6f53cb05b319615",
+   "engine.py": "87847c49dd85d356b6922edcf0c967fcd14f4bd3bf51c6d0ab00e536c4470fb8",
+   "final.sh": "271e9752ee02f378c2e280af362bb4d58e9a790c6f8fc23337e0cab6f3d72c6e",
+   "report.py": "78220bb9b46fb3fd033b53a0460f3d2594d767532d34c306b30154e95763bf5d",
+   "run_all.sh": "c156c100221b6b0f9df8d233755302ea3d9de539dafb81bd508b807942600e7b",
+   "score.py": "3af14629436b06a70523bd685cc3c2658bab402d5e7a5abf039b40565eb51d28",
+   "solver.py": "28a2e7e4a2c16f8262800786205181baa096e82bc66b68f64a225557ef62157c",
+   "solver_simple.py": "7395da2b2a45c86732096866b0280b4f14c368adacb86e261f031e01c8bfe045",
+   "train.py": "5d5b4b5957b046991506421ae2e99c6d84d63efddda5d108ea51c40550c3e00a",
+   "validate_solver.py": "ea7bac80cae7eec788f82de719a4a2b7efc89ab63842f687dbf1dbd0722488a1",
+   "vs_solver.py": "e74b92d03ed9613107656095a27a0a5da3e650ddac076b7a870a76a7c485ee6c"
+  }
+ },
+ "config": {
+  "build_config": {
+   "num_resnet_layers": 4,
+   "num_filters": 128,
+   "use_stablemax": false,
+   "mixed_precision": null
+  },
+  "train_config": {
+   "total_generations": 35,
+   "games_per_generation": 500,
+   "initial_games_per_generation": 10000,
+   "positions_per_generation": null,
+   "initial_positions_per_generation": null,
+   "max_actions": 42,
+   "num_workers": 48,
+   "worker_nice": 0,
+   "use_gpu": true,
+   "use_tensorrt": true,
+   "trt_fp16": true,
+   "use_inference_server": true,
+   "max_cache_depth": 10,
+   "symmetric_cache_evals": false,
+   "random_symmetry_evals": false,
+   "nn_input_dtype": null,
+   "nn_output_dtype": null,
+   "dml_device_id": 0,
+   "dml_bucket_step": 4,
+   "cpu_inference_threads": 0,
+   "use_openvino": false,
+   "MCTS_iteration_limit": 250,
+   "MCTS_time_limit": null,
+   "use_njit": null,
+   "create_new_root": true,
+   "q_weight": 0.5,
+   "aux_heads": false,
+   "soft_policy": false,
+   "opponent_policy": false,
+   "wdl_head": false,
+   "moves_left_head": false,
+   "moves_left_scale": 50.0,
+   "moves_left_utility": false,
+   "moves_left_threshold": 0.6,
+   "moves_left_slope": 0.004,
+   "moves_left_max": 0.05,
+   "soft_policy_temperature": 4.0,
+   "value_discount": 1.0,
+   "full_search_prob": 1.0,
+   "full_search_prob_second": null,
+   "cheap_sims": 128,
+   "escalate_policy": false,
+   "escalate_disagreement": 0.693,
+   "escalate_value": false,
+   "escalate_value_gap": 0.3,
+   "cheap_policy_targets": false,
+   "cheap_target_weight": 0.25,
+   "cheap_policy_scale": 1.0,
+   "completed_q_base": 1.25,
+   "completed_q_power": 0.4,
+   "full_completed_q": false,
+   "surprise_weighting": false,
+   "forced_playouts": 0.0,
+   "opening_actions": [],
+   "opening_positions": [],
+   "num_explore_actions_first": 8,
+   "num_explore_actions_second": 8,
+   "explore_q_margin": 0.15,
+   "num_previous_generations": 5,
+   "train_percent": 1.0,
+   "train_decay": 0.1,
+   "test_percent": 0.1,
+   "test_decay": 0.01,
+   "dedup_average": true,
+   "max_sample_weight": 32,
+   "train_batch_size": 1024,
+   "test_batch_size": null,
+   "train_reuse": 4,
+   "regrow_network": true,
+   "network_schedule": [
+    [
+     8,
+     30
+    ]
+   ],
+   "retrain_budget": 3.5,
+   "retrain_floor": 0.1,
+   "retrain_epochs": 20,
+   "retrain_lr": null,
+   "retrain_warmup_frac": 0.05,
+   "retrain_floor_frac": 0.1,
+   "c_puct_init": 1.5,
+   "fpu_reduction": 0.0,
+   "leaves_per_batch": 1,
+   "virtual_loss": 1.0,
+   "max_collisions": null,
+   "dirichlet_alpha": 1.33,
+   "dirichlet_epsilon": 0.25,
+   "use_gumbel": false
+  },
+  "optimizer_config": {
+   "optimizer": "adam",
+   "gradient_accumulation_steps": null,
+   "train_epochs": 8,
+   "kwargs": {
+    "learning_rate": "lr_schedule",
+    "weight_decay": 0.004
+   },
+   "use_orthograd": false,
+   "orthograd_exclude": [
+    "eyes",
+    "policy_1",
+    "value_1"
+   ],
+   "lr_warmup_frac": 0.05,
+   "lr_floor_frac": 1.0,
+   "carry_optimizer_state": true
+  },
+  "lr_schedule": {
+   "peak": 0.01,
+   "drop": 2.0,
+   "every": 10
+  }
+ },
+ "seeds": {
+  "self_play_and_training": "not seeded: each worker calls np.random.seed() from OS entropy, so a rerun gives a different run",
+  "test_set_and_scoring": "fixed, see testset/meta.json and the score.py --seed default"
+ },
+ "testset_sha256": {
+  "test.jsonl": "6a412f9f9ee7468ce25e09d97189d902b42cdf172399161b679356fea7fa39df",
+  "dev.jsonl": "03b5a9f7118ca373119c707a4fdfa5ec9c0626aabed28ecb16ebc9b8ad4957e1"
+ }
+}

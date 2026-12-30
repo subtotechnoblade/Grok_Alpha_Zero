@@ -1,0 +1,2 @@
+testset/* -text
+*.sh text eol=lf

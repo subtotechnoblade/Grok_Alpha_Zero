@@ -1,0 +1,265 @@
+{
+ "model": "/home/dev/grok_runs/connect4_bench1/Grok_Zero_Train/5/model.onnx",
+ "seconds": 129.0,
+ "sims": 250,
+ "workers": 8,
+ "seed": 20261229,
+ "network": {
+  "main": {
+   "accuracy": 0.6667,
+   "correct": 226,
+   "positions": 339,
+   "ci95": [
+    0.6149,
+    0.7147
+   ]
+  },
+  "all": {
+   "accuracy": 0.8367,
+   "correct": 579,
+   "positions": 692,
+   "ci95": [
+    0.8073,
+    0.8624
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.6207,
+   "correct": 18,
+   "positions": 29,
+   "ci95": [
+    0.44,
+    0.7731
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.7671,
+   "correct": 56,
+   "positions": 73,
+   "ci95": [
+    0.6583,
+    0.8492
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.5732,
+   "correct": 47,
+   "positions": 82,
+   "ci95": [
+    0.4652,
+    0.6746
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.6458,
+   "correct": 62,
+   "positions": 96,
+   "ci95": [
+    0.5462,
+    0.7342
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 0.7288,
+   "correct": 43,
+   "positions": 59,
+   "ci95": [
+    0.604,
+    0.8256
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.6667,
+   "correct": 174,
+   "positions": 261,
+   "ci95": [
+    0.6074,
+    0.7211
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.6667,
+   "correct": 52,
+   "positions": 78,
+   "ci95": [
+    0.5564,
+    0.7613
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.0,
+   "correct": 0,
+   "positions": 2,
+   "ci95": [
+    0.0,
+    0.6576
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.7941,
+   "correct": 54,
+   "positions": 68,
+   "ci95": [
+    0.6836,
+    0.8732
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.6489,
+   "correct": 61,
+   "positions": 94,
+   "ci95": [
+    0.5483,
+    0.7378
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.6418,
+   "correct": 43,
+   "positions": 67,
+   "ci95": [
+    0.5222,
+    0.746
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.6296,
+   "correct": 68,
+   "positions": 108,
+   "ci95": [
+    0.5356,
+    0.7148
+   ]
+  }
+ },
+ "search": {
+  "main": {
+   "accuracy": 0.8997,
+   "correct": 305,
+   "positions": 339,
+   "ci95": [
+    0.8631,
+    0.9273
+   ]
+  },
+  "all": {
+   "accuracy": 0.9509,
+   "correct": 658,
+   "positions": 692,
+   "ci95": [
+    0.9321,
+    0.9646
+   ]
+  },
+  "main_ply_0_7": {
+   "accuracy": 0.7931,
+   "correct": 23,
+   "positions": 29,
+   "ci95": [
+    0.6161,
+    0.9015
+   ]
+  },
+  "main_ply_8_15": {
+   "accuracy": 0.8904,
+   "correct": 65,
+   "positions": 73,
+   "ci95": [
+    0.7984,
+    0.9434
+   ]
+  },
+  "main_ply_16_23": {
+   "accuracy": 0.878,
+   "correct": 72,
+   "positions": 82,
+   "ci95": [
+    0.7899,
+    0.9324
+   ]
+  },
+  "main_ply_24_31": {
+   "accuracy": 0.9271,
+   "correct": 89,
+   "positions": 96,
+   "ci95": [
+    0.8571,
+    0.9642
+   ]
+  },
+  "main_ply_32_41": {
+   "accuracy": 0.9492,
+   "correct": 56,
+   "positions": 59,
+   "ci95": [
+    0.8608,
+    0.9826
+   ]
+  },
+  "main_winning": {
+   "accuracy": 0.9272,
+   "correct": 242,
+   "positions": 261,
+   "ci95": [
+    0.8891,
+    0.9529
+   ]
+  },
+  "main_drawn": {
+   "accuracy": 0.8077,
+   "correct": 63,
+   "positions": 78,
+   "ci95": [
+    0.7066,
+    0.8798
+   ]
+  },
+  "main_lost": null,
+  "main_source_exhaustive": {
+   "accuracy": 0.5,
+   "correct": 1,
+   "positions": 2,
+   "ci95": [
+    0.0945,
+    0.9055
+   ]
+  },
+  "main_source_network": {
+   "accuracy": 0.8529,
+   "correct": 58,
+   "positions": 68,
+   "ci95": [
+    0.75,
+    0.9181
+   ]
+  },
+  "main_source_random": {
+   "accuracy": 0.9468,
+   "correct": 89,
+   "positions": 94,
+   "ci95": [
+    0.8815,
+    0.9771
+   ]
+  },
+  "main_source_solver_noisy": {
+   "accuracy": 0.9403,
+   "correct": 63,
+   "positions": 67,
+   "ci95": [
+    0.8563,
+    0.9765
+   ]
+  },
+  "main_source_tactical": {
+   "accuracy": 0.8704,
+   "correct": 94,
+   "positions": 108,
+   "ci95": [
+    0.7941,
+    0.9212
+   ]
+  }
+ }
+}
